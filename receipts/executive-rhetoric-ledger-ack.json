@@ -1,22 +1,22 @@
 {
-  "acknowledgment_id": "ACK-PUBLISHER-BC915F288745CBB58287",
+  "acknowledgment_id": "ACK-PUBLISHER-663D927CD7D2AB98626A",
   "authority": {
     "owned_by_destination": true,
     "source_may_self_acknowledge": false
   },
-  "destination_commit": "ae44f2f36b85f0275386cda3f8c264145867c4bb",
+  "destination_commit": "ec10bd1b9daa93633f53d571b27e323fb6a04eac",
   "destination_repository": "GCAT-BCAT-Engine/Publisher",
   "source_publication": {
     "path": "publication/compendium.json",
     "repository": "StegVerse-Labs/Executive_Rhetoric_Ledger",
-    "sha256": "bc915f288745cbb582871384a5895fabdf26e311a725112d720d120afee58d09"
+    "sha256": "663d927cd7d2ab98626aa281ba4b468abce630199cc88ec31a26f5ca0bfcaa10"
   },
   "status": "acknowledged",
   "target_path": "publication_inputs/executive-rhetoric-ledger/compendium.json",
   "validation": {
     "content_hash_matches": true,
     "destination_checks_passed": true,
-    "validated_at": "2026-07-20T07:20:00Z",
-    "validator": "publisher-destination-owned-sync"
+    "validated_at": "2026-12-12T14:29:51Z",
+    "validator": "publisher-destination-workflow"
   }
 }
