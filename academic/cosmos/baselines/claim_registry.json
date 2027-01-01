@@ -1,6 +1,6 @@
 {
   "registry": "gcat_bcat_cosmos_claim_registry",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "initial_scaffold",
   "scope": "Physics-facing GCAT/BCAT claims in academic/cosmos.",
   "does_not_claim": [
@@ -12,8 +12,10 @@
     "completed cosmological validation"
   ],
   "claim_layers": [
+    "governance_formal",
     "physics_analogy",
-    "physics_hypothesis"
+    "physics_hypothesis",
+    "external_baseline"
   ],
   "validation_status_values": [
     "cataloged",
@@ -128,6 +130,201 @@
       "units_or_normalization_required": "dimensionless symmetry metric unless physical units are explicitly justified",
       "failure_condition": "The analogy is treated as physical equivalence without equation-level or observable-level comparison.",
       "safe_public_language": "The circle condition is currently a black-hole-like analogy unless directly compared against accepted black-hole observables or equations."
+    },
+    {
+      "claim_id": "COSMOS-RECORD-001",
+      "title": "Recording entropy as residual",
+      "claim_layer": "governance_formal",
+      "validation_status": "cataloged",
+      "source_artifacts": [
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex",
+        "papers/GCAT-BCAT/P10_ConsequenceHorizon_v1.tex"
+      ],
+      "summary": "In the Admissible Existence formulation, the entropy required for a transition to be realized is determined as a residual: consequence + entropy = constraints. It is the provable, calculable cost of the recording act (governance constraints, existence, intended action passed through the admissibility matrix); the unknowns and unknown unknowns are calculable as that residual and bound the entry's dissipation.",
+      "external_baseline_needed": false,
+      "candidate_external_baselines": [],
+      "observable_required": "The counted recording cost of a transition, expressed against its constraints and consequence.",
+      "units_or_normalization_required": "counted work units at a stated resolution",
+      "failure_condition": "A recorded transition whose cost cannot be expressed as the residual of its constraints and consequence.",
+      "safe_public_language": "In the AE formalism, recording entropy is defined as the residual of constraints over consequence."
+    },
+    {
+      "claim_id": "COSMOS-RECORD-002",
+      "title": "Resolution-relative completeness",
+      "claim_layer": "governance_formal",
+      "validation_status": "cataloged",
+      "source_artifacts": [
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex",
+        "papers/GCAT-BCAT/P12_DataContinuity_v1.tex",
+        "papers/GCAT-BCAT/P13_AdmissibleExistence_v1.tex"
+      ],
+      "summary": "A record is complete exactly at the resolution declared on its leading edge; below that resolution stands the unknowns term, bounded and carried explicitly, not resolved. Without a resolution floor, a complete field map would require infinitely many recorded crossings and its interpretation could never complete; the resolution limit is a condition of a complete map existing.",
+      "external_baseline_needed": false,
+      "candidate_external_baselines": [],
+      "observable_required": "Reconstruction exactness stated against the resolution declared on a segment's leading edge.",
+      "units_or_normalization_required": "resolution stated per segment (hash function and fold at the chain resolution)",
+      "failure_condition": "A reconstruction shown complete at a resolution finer than the one its leading edge declares.",
+      "safe_public_language": "Completeness in this formalism is always stated at a resolution."
+    },
+    {
+      "claim_id": "COSMOS-RECORD-003",
+      "title": "Boundary concentration of recording entropy",
+      "claim_layer": "governance_formal",
+      "validation_status": "model_level_reproducible",
+      "source_artifacts": [
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex"
+      ],
+      "summary": "In the keyed-segment demonstrations (counted record: DEMO__KEYED__SEGMENTS__001 at SHA-256 resolution, 002 at SHA-512; segments of 2/3/5 entries), the entropy cost of recording is a fixed per-segment cost (one ephemeral key, 256 bits at run 001) independent of segment length, and the fold dissipates nothing per entry: reconstruction cost equals generation cost at run 001, and exceeds it by exactly one work unit per segment (generation side) at run 002.",
+      "external_baseline_needed": false,
+      "candidate_external_baselines": [],
+      "observable_required": "Generation and reconstruction costs in counted hash work units, per segment.",
+      "units_or_normalization_required": "counted SHA work units at the chain resolution",
+      "failure_condition": "A counted run in which dissipation grows per entry inside the fold.",
+      "safe_public_language": "In the demonstrated construction, recording entropy is paid at segment boundaries, not distributed across entries."
+    },
+    {
+      "claim_id": "COSMOS-RECORD-004",
+      "title": "Negative result: no scale-invariant entropy share near alpha",
+      "claim_layer": "governance_formal",
+      "validation_status": "internal_stress_tested",
+      "source_artifacts": [
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex"
+      ],
+      "summary": "The entropy share of recording computed from the counted record is not scale-invariant and does not stand near 1/137: at all six counted points the share falls between 0.038 and 0.10 (five to fourteen times alpha) and decreases with segment length, approximately as 1/n, because the entropy term is fixed per segment while the consequence grows. Scoped to the scales counted.",
+      "external_baseline_needed": true,
+      "candidate_external_baselines": [
+        "fine structure constant as a candidate scale-invariant share"
+      ],
+      "observable_required": "Entropy share (entropy / constraints) computed at further scales from counted quantities.",
+      "units_or_normalization_required": "dimensionless share at a stated resolution",
+      "failure_condition": "Counted quantities at further scales showing a constant entropy share; the claim is scoped to the scales counted and falls if they extend against it.",
+      "safe_public_language": "We tested the counted record for a scale-invariant entropy share near 1/137 and did not find one; the share is scale-dependent in this construction."
+    },
+    {
+      "claim_id": "COSMOS-RECORD-005",
+      "title": "The entropy bound is a time bound",
+      "claim_layer": "governance_formal",
+      "validation_status": "model_level_reproducible",
+      "source_artifacts": [
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex"
+      ],
+      "summary": "In the counted record the entropy bound is realized as a duration: key lifetime L = C_gen / rate with rate = C_recon / T_recon; nothing sealed outlives one full reconstruction of its segment. The fold time per entry is scale-invariant across the record (approximately 31-35 microseconds per entry, both resolutions, all segment lengths).",
+      "external_baseline_needed": false,
+      "candidate_external_baselines": [],
+      "observable_required": "Key lifetime bound and fold time per entry, per segment.",
+      "units_or_normalization_required": "seconds and counted work units at the chain resolution",
+      "failure_condition": "A sealed segment verifiably outliving one full reconstruction of its interior at the stated resolution.",
+      "safe_public_language": "In this construction, entropy bounds are enforced as time bounds through the reconstruction rate."
+    },
+    {
+      "claim_id": "COSMOS-RECORD-006",
+      "title": "Fold-price correspondence with the Margolus-Levitin bound",
+      "claim_layer": "physics_analogy",
+      "validation_status": "external_baseline_compared",
+      "source_artifacts": [
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex"
+      ],
+      "summary": "The key-lifetime inequality of COSMOS-RECORD-005 and the Margolus-Levitin transition-rate bound (maximum rate 2E/(pi*hbar)) share one form: a scale-free price law for reconstruction, E_fold(tau) = (pi/2)*hbar/tau at resolution tau, with dimensionless constant pi/2. Claimed as a correspondence of form between the formalism and the physical bound, not an identity of mechanism.",
+      "external_baseline_needed": true,
+      "candidate_external_baselines": [
+        "Margolus-Levitin bound (Margolus & Levitin, 1998)"
+      ],
+      "observable_required": "Fold price as a function of resolution, compared against (pi/2)*hbar/tau.",
+      "units_or_normalization_required": "energy per folding thread at a stated temporal resolution",
+      "failure_condition": "A scale at which the fold price departs from the (pi/2)*hbar/tau form under the stated assumptions.",
+      "safe_public_language": "The formalism's lifetime bound and the physical transition-rate bound share one inequality form; we claim the correspondence of form, not of mechanism."
+    },
+    {
+      "claim_id": "COSMOS-RECORD-007",
+      "title": "Self-interpretation bound",
+      "claim_layer": "physics_analogy",
+      "validation_status": "external_baseline_compared",
+      "source_artifacts": [
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex"
+      ],
+      "summary": "An interpreter inside the field, at energy E, completes at most 2E/(pi*hbar) transitions per second; at one electron rest energy that is 2/pi (approx. 0.64) transitions per Compton time, so it cannot complete even one transition at its own finest characteristic scale within its own characteristic time. The complete field map at Planck resolution is computable only with (pi/2)*E_P (approx. 3.07e9 J) per folding thread.",
+      "external_baseline_needed": true,
+      "candidate_external_baselines": [
+        "Margolus-Levitin bound (Margolus & Levitin, 1998)"
+      ],
+      "observable_required": "Transitions completable per characteristic time at a stated energy, computed from the rate bound.",
+      "units_or_normalization_required": "dimensionless transition counts; energy in joules or electron rest energies",
+      "failure_condition": "A construction in which a system completes its own finest-resolution fold within its characteristic time at its own energy.",
+      "safe_public_language": "Under the stated rate bound, no system interprets its own complete field map from inside at its finest resolution."
+    },
+    {
+      "claim_id": "COSMOS-RECORD-008",
+      "title": "External baseline: the electron scale ladder is alpha-spaced",
+      "claim_layer": "external_baseline",
+      "validation_status": "external_baseline_compared",
+      "source_artifacts": [
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex"
+      ],
+      "summary": "Established physics, cited as a baseline and not claimed as a result of the formalism: the electron's characteristic lengths form a ladder spaced by the fine structure constant (Bohr radius / reduced Compton wavelength = Compton / classical electron radius = 1/alpha = 137.035999084), and the characteristic times mirror it (atomic time / Compton time = 1/alpha^2 = 18778.865). Computed from CODATA constants; textbook physics.",
+      "external_baseline_needed": true,
+      "candidate_external_baselines": [
+        "CODATA constants (alpha, electron mass, hbar, c)"
+      ],
+      "observable_required": "Ratios of the electron's characteristic lengths and times, computed from CODATA values.",
+      "units_or_normalization_required": "dimensionless ratios",
+      "failure_condition": "Not applicable: external baseline; it stands or falls with CODATA physics, not with this formalism.",
+      "safe_public_language": "Independently of this formalism, the electron's scales are alpha-spaced."
+    },
+    {
+      "claim_id": "COSMOS-RECORD-009",
+      "title": "External baseline: the family ratio is the hierarchy",
+      "claim_layer": "external_baseline",
+      "validation_status": "external_baseline_compared",
+      "source_artifacts": [
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex"
+      ],
+      "summary": "Established physics, cited as a baseline: the Planck family and the electron family are separated by tau_C/t_P = E_P/E_electron = 2.389e22, identically in both directions as E = hbar/tau requires. Alpha does not bridge the families; it spaces the rungs within the electron family, the family of the recording medium.",
+      "external_baseline_needed": true,
+      "candidate_external_baselines": [
+        "CODATA constants (Planck units, electron mass)"
+      ],
+      "observable_required": "Cross-family ratios computed from CODATA values.",
+      "units_or_normalization_required": "dimensionless ratios",
+      "failure_condition": "Not applicable: external baseline; it stands or falls with CODATA physics, not with this formalism.",
+      "safe_public_language": "The two constant families are separated by ~1e22; alpha's role is internal to the electron family."
+    },
+    {
+      "claim_id": "COSMOS-RECORD-010",
+      "title": "Hypothesis: the address of a physical constant",
+      "claim_layer": "physics_hypothesis",
+      "validation_status": "cataloged",
+      "source_artifacts": [
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex",
+        "academic/cosmos/baselines/results/COSMOS-ENTROPY-DEBT-001.json"
+      ],
+      "summary": "If a dimensionless constant of nature enters the recording formalism, the counted record and the fold-resolution computation jointly locate where it can sit (the spacing of the recording medium's scale ladder, COSMOS-RECORD-008) and where it cannot (the per-entry entropy share of the fold, excluded by COSMOS-RECORD-004). The hypothesis is the placement, not a value; the formalism derives no constant. Refines COSMOS-ENTROPY-DEBT-001 by supplying its missing conversion address.",
+      "external_baseline_needed": true,
+      "candidate_external_baselines": [
+        "fine structure constant",
+        "electron scale ladder (CODATA)"
+      ],
+      "observable_required": "A derivation or measurement placing a physical constant at one of the two candidate addresses.",
+      "units_or_normalization_required": "dimensionless",
+      "failure_condition": "A derivation or measurement placing a physical constant in the fold's entropy share, or a recording medium whose scale ladder is not spaced by the constant proposed.",
+      "safe_public_language": "We propose where a physical constant could enter this formalism, and report where our own record shows it does not."
+    },
+    {
+      "claim_id": "COSMOS-RECORD-011",
+      "title": "Hypothesis: the measured range as the unknowns term",
+      "claim_layer": "physics_hypothesis",
+      "validation_status": "cataloged",
+      "source_artifacts": [
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex"
+      ],
+      "summary": "A constant determined under the residual form of COSMOS-RECORD-001 is not a bare point: the range shown by measurement is the unknowns term at the measurement's resolution, and the band narrows as unknowns are reduced, since reducing unknowns decreases the dissipation rate. Supporting observations graded weak: the demonstrations' dissipation-rate spread narrowed from 5.5% (SHA-256 run) to 1.4% (SHA-512 run) as resolution doubled (wall-clock rates, two runs); the measured band of alpha has narrowed historically as measurement resolution improved.",
+      "external_baseline_needed": true,
+      "candidate_external_baselines": [
+        "historical measurement band of the fine structure constant"
+      ],
+      "observable_required": "Band width of a measured constant tracked against the stated unknowns at each measurement's resolution.",
+      "units_or_normalization_required": "dimensionless relative band width",
+      "failure_condition": "A measurement programme whose band fails to narrow as its stated unknowns are reduced.",
+      "safe_public_language": "We hypothesize that a measured constant's range is its unresolved residual at the measurement's resolution."
     }
   ]
 }
