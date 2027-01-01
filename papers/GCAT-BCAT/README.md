@@ -16,5 +16,6 @@ Files:
 - P11_DistributedCoherence_v1.tex
 - P12_DataContinuity_v1.tex
 - P13_AdmissibleExistence_v1.tex
+- P14_ResolutionRelativeCompleteness_v1.tex
 
 Core notation is aligned and self-contained in each file.
