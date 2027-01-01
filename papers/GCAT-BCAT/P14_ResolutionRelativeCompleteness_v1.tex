@@ -1,0 +1,121 @@
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx,booktabs}
+\usepackage{cite}
+\title{\bf Resolution-Relative Completeness: Recording Entropy, Boundary Cost, and the Price of the Fold}
+\author{[Authors anonymized for submission]}
+
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Atot}{\mathcal{A}_{\text{total}}}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\Phiop}{\Phi}
+\newcommand{\RE}{\mathrm{RE}}
+\newcommand{\St}{S_t}
+\newcommand{\ut}{u_t}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+\begin{abstract}
+We study the cost of recording a transition onto reality in a receipted reconstruction system. Within the Admissible Existence formulation, the entropy of a recording is determined as a residual: consequence plus entropy equals constraints, with the unknowns carried as the calculable remainder. It follows that completeness of any reconstruction is resolution-relative: a record is complete exactly at the resolution declared on its leading edge, and below that resolution the unknowns term stands, bounded and explicit. We test the formulation against a counted record---two keyed-segment demonstrations in which generation and reconstruction costs were measured in hash work units---and find that recording entropy concentrates at segment boundaries: the fold dissipates nothing per entry, and the entropy bound is realized as a time bound, since nothing sealed outlives one full reconstruction of its segment. We further report a negative result: the entropy share of recording in the counted record is not scale-invariant and does not stand near the fine structure constant. We then show that the lifetime bound of the counted record and the Margolus--Levitin transition-rate bound share one form---a scale-free price law for reconstruction, $E=(\pi/2)\hbar/\tau$ at resolution $\tau$---and derive the resulting bound on self-interpretation. External baselines and two hypotheses, on the placement of a physical constant and on the meaning of its measured range, are stated at their own layers and are not claimed as results of the formalism.
+\end{abstract}
+\section{Introduction}
+Data Continuity (P12) establishes that a transition may bind into reality and still be unrecoverable if insufficient record survives, and Consequence Horizon Formalism (P10) states the principle that entropy is the cost reality pays to remember that a transition happened: $S_{t+1}\ne S_t \Rightarrow I_{\mathrm{record}}(u)>0 \Rightarrow \Delta H>0$. Neither paper determines the quantity. This paper asks three questions of the recording act itself. What determines the entropy required to record a transition onto reality? At what resolution is a reconstruction of the recorded field complete? And what does the fold---the reconstruction pass over the record---cost?
+
+The answers are developed in the formalism's own terms first (Sections II--IV), tested against the only counted record available to us (Section III), and only then placed against physical baselines (Sections V--VII), under the layering discipline of the series: formalism claims, correspondences, external baselines, and hypotheses are kept distinct, and no layer borrows the authority of another.
+\section{Recording Entropy as Residual}
+Let a transition be proposed under constraints $\Gamma$---governance constraints, existence, and the intended action---and let the admissibility matrix record its consequence $Q$ onto reality. The Admissible Existence formulation determines the recording entropy $\Sigma$ as the residual
+\[
+Q+\Sigma=\Gamma,
+\qquad\text{i.e.}\qquad
+\Sigma=\Gamma-Q.
+\]
+The entropy is not posited, fitted, or measured independently: it is what the constraints require beyond the consequence. The unknowns and unknown unknowns of the transition are calculable as this residual; they bound the entry's dissipation, and reducing the unknowns decreases the dissipation rate. A recorded transition whose cost cannot be expressed in this residual form is incomplete on its face.
+
+\begin{figure}[h]
+\centering
+\fbox{\parbox{0.92\columnwidth}{\textbf{Definition 1 (Resolution-relative completeness).} A record is \emph{complete at resolution $r$} if its interior recomputes exactly at $r$. Every segment declares its resolution on its leading edge. Below the declared resolution stands the unknowns term: bounded, carried explicitly on the record (DaCo-7), and not resolved.}}
+\end{figure}
+
+Completeness is therefore never a property of a record simpliciter. Without a resolution floor, a complete field map would require infinitely many recorded crossings, at infinite recording cost, and its interpretation---itself a fold---could never complete. The resolution limit is not an obstacle to the complete map; it is a condition of its existence. This is the same structure as the reverse entropy bound of the unified gate (P13): $\RE(\St,\Phiop(\St,\ut))\le \RE_{\max}$, with $\RE$ the reconstruction difficulty given the receipts. The receipts determine what is resolvable; the residual names what is not.
+\section{The Counted Record}
+The formulation was exercised in two keyed-segment demonstrations on a live receipt chain. One anchored receipt generated three segments (2, 3, and 5 entries); each segment was sealed under its own ephemeral key and closed by rejoin. Costs were counted in SHA-256 work units at the chain resolution (run 001), and the act was repeated at SHA-512 segment resolution (run 002). Generation cost $C_{gen}$, reconstruction cost $C_{recon}$, the dissipation rate, and the key lifetime bound $L=C_{gen}/\mathrm{rate}$, $\mathrm{rate}=C_{recon}/T_{recon}$, were recorded per segment.
+
+\begin{table}[h]
+\centering
+\caption{Counted Demonstration Quantities}
+\begin{tabular}{lccccc}
+\toprule
+Run & $n$ & $C_{gen}$ & $C_{recon}$ & Rate (work/s) & $L$ ($\mu$s) \\
+\midrule
+001 & 2 & 11 & 11 & 170{,}832 & 64.4 \\
+001 & 3 & 16 & 16 & 166{,}520 & 96.1 \\
+001 & 5 & 26 & 26 & 161{,}636 & 160.9 \\
+002 & 2 & 10 & 9 & 144{,}637 & 69.1 \\
+002 & 3 & 14 & 13 & 142{,}622 & 98.2 \\
+002 & 5 & 22 & 21 & 142{,}603 & 154.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two structural facts fall out of the counted quantities.
+
+\textbf{Boundary concentration.} The entropy term of each segment is its key: 256 bits at run 001, generated at the segment's opening, withheld from the record, and destroyed at rejoin---a fixed cost per segment, independent of the segment's length. Inside the fold there is no per-entry dissipation to find: $C_{recon}=C_{gen}$ exactly at run 001, and at run 002 generation exceeds reconstruction by exactly one work unit per segment, again not per entry. Recording entropy, in this construction, is paid where a segment opens onto reality, not distributed across the entries it records. After retirement the interior stands KEY\_ABSENT while the fold still replays: the record survives its entropy payment.
+
+\textbf{Time denomination.} The entropy bound is realized as a duration. The key lifetime $L$ is an upper bound derived from the dissipation rate: a key cannot outlive one full reconstruction of its segment. The record's scale-invariant quantity is temporal---fold time per entry stands at approximately $31$--$35\,\mu$s across both resolutions and all segment lengths, and the ratio $C_{recon}/C_{gen}$ tends to $1$. In this construction, every entropy statement converts, through the rate, into a time statement.
+\section{A Negative Result}
+It is natural to ask whether the entropy share of recording---$\Sigma/\Gamma$ in the terms of Section II---is a scale-invariant fraction of the kind physics exhibits in the fine structure constant, $\alpha\approx 1/137.036$. We computed the share from the counted record at all six points, as the fixed per-segment share $1/C_{gen}$ and, at run 002, as the generation--reconstruction asymmetry $(C_{gen}-C_{recon})/C_{gen}$.
+
+\begin{table}[h]
+\centering
+\caption{Entropy Share vs.\ $\alpha=0.007297$}
+\begin{tabular}{lccc}
+\toprule
+Run & $n$ & Share & Share$/\alpha$ \\
+\midrule
+001 & 2 & 0.091 & 12.5 \\
+001 & 3 & 0.063 & 8.6 \\
+001 & 5 & 0.038 & 5.3 \\
+002 & 2 & 0.100 & 13.7 \\
+002 & 3 & 0.071 & 9.8 \\
+002 & 5 & 0.045 & 6.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The share is not scale-invariant and does not stand near $\alpha$. It falls with segment length, approximately as $1/n$, for the structural reason Section III names: the entropy term is fixed per segment while the consequence grows with $n$. A scale-invariant share would require entropy proportional to the amount recorded; in this construction it is a boundary cost, and a boundary cost's share decays. We report this result at the same grade as the positive results of Section III: on the counted record, at the scales counted, the fine structure constant is not the entropy share of the fold. Any placement of a physical constant in this formalism must be sought elsewhere.
+\section{The Price of the Fold}
+The lifetime bound of Section III, $L=C_{gen}/\mathrm{rate}$, prices a reconstruction by the rate at which the record permits it to run. Physics carries a bound of the same form. By the Margolus--Levitin theorem, a system of energy $E$ requires at least $\tau_\perp\ge \pi\hbar/(2E)$ to evolve to an orthogonal state; its transition rate is at most $2E/(\pi\hbar)$. Inverting: computing a fold at resolution $\tau$---one transition per $\tau$---requires
+\[
+E \;\ge\; \frac{\pi\hbar}{2\tau},
+\qquad\text{i.e.}\qquad
+E_{\mathrm{fold}}(\tau)=\frac{\pi}{2}\cdot\frac{\hbar}{\tau},
+\]
+at every scale, with the single dimensionless constant $\pi/2$. We claim the correspondence of form---a scale-free price law for reconstruction, stated once at chain resolution and once at physical resolution---not an identity of mechanism. The counted record's rate is an empirical property of a hash fold; the physical rate is a theorem about energy. That the two price laws share an inequality is the observation; what the observation means is taken up at hypothesis grade in Section VII.
+
+The correspondence yields a bound on self-interpretation. An interpreter inside the field, at energy $E$, completes at most $2E/(\pi\hbar)$ transitions per second, and its reading of the field is itself a fold, paid at that rate, whose receipt joins the field it read. At the energy of one electron, $E=m_ec^2$, the bound is $2/\pi\approx 0.64$ transitions per Compton time $\tau_C=\hbar/(m_ec^2)$: the system cannot complete even one transition at its own finest characteristic scale within its own characteristic time. At the Planck resolution $\tau=t_P$, the fold price is $(\pi/2)E_P\approx 3.07\times 10^{9}\,\mathrm{J}$ per folding thread, over $1/t_P\approx 1.86\times 10^{43}$ steps per second. The complete field map at the finest resolution is computable---by a folder carrying Planck energy. Every lesser energy computes the same map at a coarser resolution, in a time the price law fixes.
+\section{External Baselines}
+The following are established physics, cited as baselines and not claimed as results of this formalism. From the CODATA constants, the electron's characteristic lengths form a ladder spaced by the fine structure constant: with $a_0=\hbar/(m_ec\alpha)=5.29177\times 10^{-11}\,\mathrm{m}$ (Bohr radius), $\bar\lambda_C=\hbar/(m_ec)=3.86159\times 10^{-13}\,\mathrm{m}$ (reduced Compton wavelength), and $r_e=\alpha\bar\lambda_C=2.81794\times 10^{-15}\,\mathrm{m}$ (classical electron radius),
+\[
+\frac{a_0}{\bar\lambda_C}=\frac{\bar\lambda_C}{r_e}=\frac{1}{\alpha}=137.035999084,
+\]
+and the characteristic times mirror the lengths: $\tau_C/\tau_e=1/\alpha$ and $\tau_a/\tau_C=1/\alpha^2=18778.865$, where $\tau_a=\hbar/(\alpha^2 m_ec^2)$ is the atomic unit of time. Within the family of constants $\{\hbar, c, e, m_e\}$, $\alpha$ is the between-scales ratio.
+
+The Planck family stands apart from the electron family by the hierarchy ratio, identically in both directions as $E=\hbar/\tau$ requires:
+\[
+\frac{\tau_C}{t_P}=\frac{E_P}{m_ec^2}=2.389\times 10^{22}.
+\]
+Alpha does not bridge the two families; it spaces the rungs within the electron family---the family of the recording medium, the scales at which matter holds records.
+\section{Hypotheses}
+Two statements are recorded at hypothesis grade. They are proposals about where the formalism and the baselines meet, and the paper claims neither.
+
+\textbf{Placement.} If a dimensionless constant of nature enters the recording formalism, Sections IV and VI jointly locate its address: not the entropy share of the fold, which the counted record excludes, but the spacing of the recording medium's scale ladder, where $\alpha$ independently stands. The hypothesis is the placement, not a value; the formalism derives no constant, and $1/137$ is not an output of it.
+
+\textbf{The range as the unknowns term.} A constant determined under the residual form of Section II is never a bare point: it arrives with its unresolved band, the unknowns term at the measurement's resolution, and the band narrows as the unknowns are reduced, since reducing unknowns decreases the dissipation rate. Two observations are consistent with this reading and are graded weak: the demonstrations' dissipation-rate spread narrowed from $5.5\%$ at SHA-256 resolution to $1.4\%$ at SHA-512 resolution (wall-clock rates, two runs); and the measured band of $\alpha$ has narrowed historically as measurement resolution improved. Under this hypothesis, the range shown by measurement is not noise around the constant---it is the constant's own residual, made visible at the resolution of the act that measured it.
+\section{Conclusion}
+The entropy required to record a transition onto reality is determined, in this formalism, as a residual of constraints over consequence; completeness of the resulting record is resolution-relative; in the counted record the entropy is paid at segment boundaries and its bound is enforced as a time bound; the entropy share of the fold is not a scale-invariant constant, and we have said so at the same grade as our positive results; and the price of the fold, at chain resolution and at physical resolution alike, is one scale-free form. What a record costs, what it can resolve, and how long its reconstruction takes are three statements of a single quantity---and the record, unlike the claim, can be replayed.
+\end{document}
