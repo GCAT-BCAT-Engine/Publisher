@@ -1,0 +1,112 @@
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{cite}
+\title{\bf The GCAT Framework: A Control-Theoretic Model of Governed Autonomy}
+\author{[Authors anonymized for submission]}
+
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\xt}{\tilde{\mathbf{x}}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Rset}{\mathcal{R}}
+\newcommand{\Rrob}{\mathcal{R}_{rob}}
+\newcommand{\Cset}{\mathcal{C}}
+\newcommand{\Scert}{\mathcal{S}_{cert}}
+\newcommand{\Phiop}{\Phi}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\Ri}{R_i}
+\newcommand{\Rigel}{\mathbf{R}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+\begin{abstract}
+We present a control-theoretic realization of the GCAT framework. A four-dimensional state space over governance capacity, control authority, autonomy, and trust is coupled to a legitimacy-capacity function that induces an admissible set. We show that this admissible set can be enforced through a barrier condition, derive the relevant directional derivative, and construct a minimally invasive control law that preserves admissibility under control-affine dynamics. This version of GCAT is intentionally dynamical and serves as the control-oriented counterpart to the geometric foundation.
+\end{abstract}
+\section{Introduction}
+The geometric GCAT paper defines what states are admissible. This paper asks a different question: if the system evolves dynamically, can admissibility be maintained by control? The answer is yes under standard control-affine assumptions, provided the admissibility margin is treated as a barrier quantity.
+\section{State, Capacity, and Admissibility}
+Let
+\[
+\x=(g,c,a,t)\in[0,1]^4
+\]
+and
+\[
+\Lam(\x)=K g^\alpha c^\beta t^\gamma,
+\qquad
+m(\x)=\Lam(\x)-a.
+\]
+The admissible set is
+\[
+\A=\{\x:m(\x)\ge 0\}.
+\]
+\section{Dynamics}
+We consider control-affine dynamics
+\[
+\dot{\x}=f(\x)+G(\x)u,
+\]
+with locally Lipschitz $f$ and $G$. For analysis we instantiate
+\begin{align}
+\dot g &= k_g(g_0-g)-\eta_g a,\\
+\dot c &= k_c(c_0-c),\\
+\dot a &= k_a a(1-a)+\eta_a(1-g)+u_a,\\
+\dot t &= k_t(t_0-t),
+\end{align}
+where $u_a$ is the control channel used to suppress autonomy growth near the boundary.
+
+\medskip
+\noindent\textit{Standing parameter conditions and controlled domain.} Throughout, $g_0,c_0,t_0\in(0,1]$, all rate constants are nonnegative, and $k_g g_0\ge \eta_g$, so that on the face $g=0$ the governance drift satisfies $\dot g=k_g g_0-\eta_g a\ge 0$ whenever $a\le 1$. Fix $\varepsilon\in(0,\min\{g_0,c_0,t_0\})$ with $k_g(g_0-\varepsilon)\ge\eta_g$, and let
+\[
+\mathcal{D}_\varepsilon=\{\x\in[0,1]^4: g,c,t\ge\varepsilon\}
+\]
+be the controlled domain. On $\mathcal{D}_\varepsilon$ the capacity $\Lam$ is smooth with locally Lipschitz gradient for every $\alpha,\beta,\gamma>0$, including the sub-unity exponents instantiated in the geometric paper's regime table; the faces $g=0$, $c=0$, $t=0$, where $\nabla\Lam$ may fail to exist or may be unbounded for such exponents, lie outside the controlled domain, and no result below is stated on them.
+\section{Barrier Formulation}
+The admissibility margin acts as the barrier quantity. Its derivative is
+\[
+\dot m(\x)=\nabla \Lam(\x)\cdot \dot{\x}-\dot a.
+\]
+A sufficient condition for forward invariance of $\A$ is
+\[
+\dot m(\x,u)\ge -\kappa m(\x),\qquad \kappa>0.
+\]
+When this holds along a trajectory remaining in $\mathcal{D}_\varepsilon$, the comparison lemma gives $m(\x(t))\ge m(\x(0))e^{-\kappa t}\ge 0$, so the trajectory does not leave $\A$ while it remains in $\mathcal{D}_\varepsilon$. Forward invariance of the joint set $\A\cap\mathcal{D}_\varepsilon$---in particular, invariance of the state box $[0,1]^4$ itself---does not follow from the barrier inequality alone; it is established in Sections V and VI under the input constraints and feasibility assumptions stated there.
+\section{Control Synthesis}
+The barrier inequality can be solved for admissible inputs. Inputs are constrained to the admissible input set
+\[
+\mathcal{U}(\x)=\{u_a\in[-\bar u,\bar u]: u_a\ge -\eta_a(1-g)\ \text{if } a=0;\quad u_a\le -\eta_a(1-g)\ \text{if } a=1\},
+\]
+where $\bar u>0$ is the actuator limit and the two state-dependent bounds are the tangency conditions for the faces $a=0$ and $a=1$: since $\dot a=k_a a(1-a)+\eta_a(1-g)+u_a$, they are exactly the conditions $\dot a\ge 0$ at $a=0$ and $\dot a\le 0$ at $a=1$. A practical choice is a quadratic program:
+\begin{align}
+u^\star=\arg\min_u \|u-u_{nom}\|^2\\
+\text{s.t.}\quad \dot m(\x,u)\ge -\kappa m(\x),\quad u\in\mathcal{U}(\x).
+\end{align}
+
+\medskip
+\noindent\textit{Feasibility assumptions.} (F1) \emph{Input authority:} $\phi(\x)+\kappa m(\x)\ge -\bar u$ on $\A\cap\mathcal{D}_\varepsilon$. (F2) \emph{Face compatibility:} $\phi(\x)+\kappa m(\x)\ge -\eta_a(1-g)$ at every $\x\in\A\cap\mathcal{D}_\varepsilon$ with $a=0$. Under (F1)--(F2) the constraint set $\{u\in\mathcal{U}(\x):\dot m(\x,u)\ge-\kappa m(\x)\}$ is nonempty on $\A\cap\mathcal{D}_\varepsilon$: the barrier inequality $\dot m(\x,u)=\phi(\x)-u_a\ge-\kappa m(\x)$ is the upper bound $u_a\le\phi(\x)+\kappa m(\x)$, and (F1)--(F2) say exactly that the least element of $\mathcal{U}(\x)$ does not exceed it.
+
+For the scalar autonomy channel, a simple fallback law is
+\[
+u_a^\star=\min\left(0,\phi(\x)+\kappa m(\x)\right),
+\]
+where $\phi(\x)$ collects the noncontrol terms in the barrier derivative, projected onto the admissible input set:
+\[
+u_a^{\star\star}=\min\{\max\{u_a^\star, L(\x)\}, U_b(\x)\},
+\]
+where $L(\x)=-\eta_a(1-g)$ if $a=0$ and $-\bar u$ otherwise, and $U_b(\x)=-\eta_a(1-g)$ if $a=1$ and $\bar u$ otherwise. The projection preserves the barrier inequality wherever (F1)--(F2) hold: raising $u_a$ is capped by $-\bar u$, which (F1) keeps at or below $\phi(\x)+\kappa m(\x)$, or, on the face $a=0$, by $-\eta_a(1-g)$, which (F2) keeps at or below $\phi(\x)+\kappa m(\x)$; lowering $u_a$ only increases $\dot m=\phi(\x)-u_a$.
+
+\medskip
+\noindent\textit{Fail-closed fallback.} Where (F1) or (F2) fails, no admissible input satisfies the barrier inequality. The law then commands $u_a^{fc}=\min\mathcal{U}(\x)$, the maximal autonomy suppression consistent with the actuator limits and the box tangency conditions. The box $[0,1]^4$ remains invariant under $u_a^{fc}$ (Section VI), but such states lie outside the certified set $\A\cap\mathcal{D}_\varepsilon$ and admissibility is not claimed for them.
+\section{Boundary Behavior}
+At the admissible boundary $m(\x)=0$, the condition reduces to
+\[
+\dot m(\x,u)\ge 0.
+\]
+This is the tangency condition preventing outward crossing.
+
+The remaining faces are checked directly. On $g=0$: $\dot g=k_g g_0-\eta_g a\ge k_g g_0-\eta_g\ge 0$ for $a\le 1$, by the standing parameter conditions; on $g=1$: $\dot g=k_g(g_0-1)-\eta_g a\le 0$ since $g_0\le 1$. On $c=0$ and $t=0$: $\dot c=k_c c_0\ge 0$ and $\dot t=k_t t_0\ge 0$; on $c=1$ and $t=1$: $\dot c=k_c(c_0-1)\le 0$ and $\dot t=k_t(t_0-1)\le 0$. On $g=\varepsilon$: $\dot g=k_g(g_0-\varepsilon)-\eta_g a\ge k_g(g_0-\varepsilon)-\eta_g\ge 0$; on $c=\varepsilon$ and $t=\varepsilon$: $\dot c=k_c(c_0-\varepsilon)\ge 0$ and $\dot t=k_t(t_0-\varepsilon)\ge 0$, since $\varepsilon<\min\{g_0,c_0,t_0\}$. On $a=0$ and $a=1$ the bounds defining $\mathcal{U}(\x)$ are exactly the tangency conditions. Hence, by Nagumo's theorem, $[0,1]^4$ and $\mathcal{D}_\varepsilon$ are forward invariant under every input taking values in $\mathcal{U}(\x)$, and, combined with the barrier condition of Section IV, $\A\cap\mathcal{D}_\varepsilon$ is forward invariant under the projected law $u_a^{\star\star}$ wherever (F1)--(F2) hold.
+\section{Conclusion}
+We presented a control-oriented version of GCAT in which the admissibility margin functions as a barrier quantity. Under control-affine dynamics, this yields an enforcement mechanism that preserves capacity-bounded autonomy over time.
+\end{document}

@@ -1,0 +1,102 @@
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx,listings}
+\usepackage{cite}
+\title{\bf The Trust Kernel: A Distributed Architecture for Governed Autonomy}
+\author{[Authors anonymized for submission]}
+
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\xt}{\tilde{\mathbf{x}}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Rset}{\mathcal{R}}
+\newcommand{\Rrob}{\mathcal{R}_{rob}}
+\newcommand{\Cset}{\mathcal{C}}
+\newcommand{\Scert}{\mathcal{S}_{cert}}
+\newcommand{\Phiop}{\Phi}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\Ri}{R_{\mathrm{rig}}}
+\newcommand{\Rigel}{\mathbf{R}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+\begin{abstract}
+We present the Trust Kernel, a distributed architecture that operationalizes admissibility and recoverability across networked nodes. Each node evaluates a local GCAT state, exchanges signed attestations, and participates in a recovery layer based on distributed Rigel dynamics. Under standard Byzantine fault assumptions, the architecture provides global agreement on committed state while allowing local enforcement of admissibility. The paper shows how the theory stack can be composed into a decentralized systems architecture.
+\end{abstract}
+\section{System Model}
+Consider $n$ nodes indexed by $i$. Each node maintains a local state
+\[
+\x_i=(g_i,c_i,a_i,t_i)
+\]
+and evaluates its local margin
+\[
+m(\x_i)=\Lam(\x_i)-a_i.
+\]
+We write $\xt_i=\x_i/\|\x_i\|_1\in\Delta^3$ for the normalized state of a nonzero local state. Nodes communicate over a partially synchronous network and some may be Byzantine.
+\section{Architecture}
+\subsection{Validation Layer}
+Each node validates a locally proposed action $u$ by the commit gate of P5: the action is executed only if
+\[
+\mathrm{ALLOW}_{ideal}(u;\x_i,\tau)\iff \Phiop(\x_i,u)\in\Rrob(\tau),
+\]
+with $\Rrob(\tau)$ in the repaired sense of P3 --- every lag trajectory from the post-commit state avoids $\Cset$ on $[0,\tau]$ and every lag-reachable endpoint lies in $\Rset(0)$. Checking only the current margin, $m(\x_i)\ge 0$, is not the validation rule: it tests the state before the action rather than the post-commit state, and a locally admissible current state can commit to a state from which collapse is unavoidable under lag.
+\subsection{Attestation Layer}
+Nodes exchange signed messages of the form
+\begin{verbatim}
+STEGVERSE_MSG {
+    node_id: UUID,
+    timestamp: u64,
+    gcat_state: [f64; 4],
+    signature: Ed25519,
+    proof: MerklePath
+}
+\end{verbatim}
+These messages are aggregated into a globally agreed view of network state.
+\subsection{Recovery Layer}
+When recovery is needed, each node applies a discrete update to its normalized state. Let
+\[
+v_i=-K_i(\xt_i-\Rigel)+\sum_{j\in N^{trim}(i)} w_{ij}(\xt_j-\xt_i)
+\]
+be the recovery field, and set
+\[
+\xt_i^+=\Pi_{\Delta^3}\bigl(\xt_i+h\,v_i\bigr),\qquad 0<h\le 1,
+\]
+where $\Pi_{\Delta^3}$ is Euclidean projection onto the simplex. Projection onto the simplex itself, not only onto its tangent space, is what keeps the update in the state space: a tangent step preserves the coordinate sum but not nonnegativity (from $\xt=(0.7,0.1,0.1,0.1)$, an uncoupled step of gain $2$ toward $\Rigel$ gives first coordinate $-0.2$), whereas $\xt_i^+\in\Delta^3$ by construction, so normalization and nonnegativity hold at every step.
+
+The coupling accepts only attested neighbor states, and only after resilient trimming: for each coordinate, the $f$ largest and $f$ smallest reported neighbor values are discarded, where $f$ is the Byzantine bound of Section~III, and $N^{trim}(i)$ with weights $w_{ij}$ ranges over the retained reports. With at most $f$ Byzantine neighbors, every retained value lies between the smallest and largest honest reported values for that coordinate, so no Byzantine report can pull the coupling term outside the honest range. We assume the communication graph is $(2f+1)$-robust, the standard condition for such trimmed (W-MSR) updates. Convergence of the combined drift-and-coupling law to $\Rigel$ is not proved here: the recovery layer is a design whose normalization and Byzantine-range safety hold by construction and whose convergence is asserted only for honest neighborhoods (no Byzantine node in $N(i)$); its general convergence under the stated graph condition remains to be established.
+
+The update acts on the normalized state. Its lift to the local state is the scale-preserving lift passed through the same clipping as the commit operator of P5, $\x_i^+=\mathrm{clip}_{[0,1]^4}(\|\x_i\|_1\,\xt_i^+)$, so the local state remains in $[0,1]^4$. The Rigel point is a direction, not a state: its lift at scale $\sigma=\|\x_i\|_1$ is $(\sigma/4)(1,1,1,1)$, which lies in $\A$ iff $m((\sigma/4)(1,1,1,1))=\Lam((\sigma/4)(1,1,1,1))-\sigma/4\ge 0$ --- with $\Lam$ as in P1, $K(\sigma/4)^{\alpha+\beta+\gamma}-\sigma/4\ge 0$. This is a condition on the scale, not on the direction: convergence $\xt_i\to\Rigel$ restores balance but does not by itself return $\x_i$ to $\A$, and admissibility of the lifted state is decided by the validation layer's gate, not by the recovery layer. Under P1's Drone and Consensus parameter values the balanced lift has negative margin at every scale $\sigma/4\in(0,1]$, so for those systems directional recovery alone never reaches $\A$.
+\section{Consensus and Byzantine Safety}
+Assume at most $f<n/3$ nodes are Byzantine and the network is partially synchronous. Honest nodes run a BFT protocol such as PBFT or HotStuff on the attested state stream. A message enters the stream only if its attestation verifies: the Ed25519 signature checks against the claimed node\_id and the Merkle path checks against the committed root, binding the attested value to its claimed origin.
+
+\emph{Safety.} All honest nodes commit the same sequence of attested states, in the same order. This holds regardless of network timing.
+
+\emph{Liveness.} New attested states are committed once message delays are bounded (after the global stabilization time); before that, progress may stall, but safety does not fail.
+
+\emph{What agreement does not say.} Agreement certifies that every honest node holds the same attested value and that the value was attested by the named node. It does not certify that the attested state is the node's true state, that it is admissible, or that it is recoverable: a Byzantine node can sign a false state, and the signature verifies. Admissibility and recoverability are enforced by the validation layer's commit gate and by the recovery layer, not by consensus.
+\section{Distributed Recoverability}
+Define the distributed Rigel score
+\[
+R^{dist}(\mathbf{X})=\frac{1}{|H|}\sum_{i\in H} \Ri(\xt_i),
+\]
+where $H$ is the honest-node set. Also define the bottleneck score
+\[
+R^{min}=\min_{i\in H}\Ri(\xt_i).
+\]
+Then
+\[
+R^{min}\le R^{dist}\le \max_{i\in H}\Ri(\xt_i).
+\]
+The scores $R^{dist}$ and $R^{min}$ are analysis quantities, not runtime quantities: they are defined over the honest set $H$, and no node can identify $H$ --- Byzantine nodes are not marked --- so the kernel does not compute them. The operational surrogate is computed over the committed attested view: let $Q$ be the set of nodes whose states appear in the latest committed attested stream, which every honest node holds by Section~III. Define
+\[
+\hat{R}^{dist}=\frac{1}{|Q|}\sum_{i\in Q}\Ri(\xt_i),
+\]
+computable from attested states alone. Because $Q$ may include up to $f$ Byzantine-attested states, $\hat{R}^{dist}$ is an operational estimate of the distributed score, not the score itself; the inequality above is a statement about the analysis quantities.
+\section{Failure Modes}
+Three failure modes matter operationally. First, a node may attempt a locally inadmissible action. Second, consensus lag may delay propagation of state. Third, the trust graph may partition. The architecture responds differently in each case: local denial, delayed commit, or safe-mode degradation.
+\section{Conclusion}
+The Trust Kernel translates the theory stack into a distributed architecture. It preserves the separation of concerns: GCAT defines admissibility, Rigel defines recoverability, lag defines timing fragility, and the kernel composes them under distributed agreement.
+\end{document}

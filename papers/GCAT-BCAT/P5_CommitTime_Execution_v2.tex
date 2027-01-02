@@ -1,0 +1,63 @@
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx,algorithm,algpseudocode}
+\usepackage{cite}
+\title{\bf Commit-Time Admissibility: Execution-Layer Governance with Reachability Guarantees}
+\author{[Authors anonymized for submission]}
+
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\xt}{\tilde{\mathbf{x}}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Rset}{\mathcal{R}}
+\newcommand{\Rrob}{\mathcal{R}_{rob}}
+\newcommand{\Cset}{\mathcal{C}}
+\newcommand{\Scert}{\mathcal{S}_{cert}}
+\newcommand{\Phiop}{\Phi}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\Ri}{R_i}
+\newcommand{\Rigel}{\mathbf{R}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+\begin{abstract}
+We introduce commit-time governance: an action is allowed if and only if the resulting post-commit state remains robustly recoverable under lag. The paper formalizes the commit operator, defines admissibility at the point of irreversible transition, and relates denial reachability to recoverability. The resulting commit gate is narrow by design: it governs individual transitions rather than global trajectories.
+\end{abstract}
+\section{Commit Operator}
+Given current state $\x$ and action $u$, define the post-commit state by
+\[
+\Phiop(\x,u)=\mathrm{clip}_{[0,1]^4}(\x+u).
+\]
+The ideal commit rule is
+\[
+\mathrm{ALLOW}_{ideal}(u;\x,\tau)\iff \Phiop(\x,u)\in\Rrob(\tau).
+\]
+Both objects in this rule come from one hybrid model, shared with P3 and P7. Between commit events the state evolves under the uncontrolled lag dynamics $\dot{\x}=f_0(\x,d)$, $d\in\mathcal{D}$, of P3; at a commit event the state jumps to $\Phiop(\x,u)$. The lag-reachable set and the robust region are taken from the post-commit state under that flow: $\Rrob(\tau)$ is used throughout in the repaired sense of P3, namely $\x^+\in\Rrob(\tau)$ iff (i) every lag trajectory from $\x^+$ avoids $\Cset$ on all of $[0,\tau]$, for every admissible disturbance signal $d(\cdot)$; (ii) $\mathcal{L}(\x^+,\tau)\neq\emptyset$; and (iii) $\mathcal{L}(\x^+,\tau)\subseteq\Rset(0)$.
+
+The collapse set $\Cset$ is defined on the simplex $\Delta^3$; we use its lift to $[0,1]^4$: for $\x\neq 0$, $\x\in\Cset$ iff $\xt\in\Cset$, and the zero state is classified as collapsed, $0\in\Cset$, since normalization is undefined there. In particular a commit with $\Phiop(\x,u)=0$ is denied: $0\notin\Rrob(\tau)$, as its lag trajectory starts in $\Cset$.
+\section{Denial Reachability}
+A post-commit state $\x^+$ is \emph{denial-reachable} if, with $\x(0)=\x^+$, there exists a recovery control $u(\cdot)$ taking values in the admissible control set $\mathcal{U}$ such that, for every disturbance signal $d(\cdot)$ with $d\in\mathcal{D}$, the trajectory of the controlled dynamics $\dot{\x}=f(\x,u,d)$ of P3 satisfies
+\[
+\x(t)\notin\Cset\ \forall t\ge 0,\qquad \x(T)\in\Scert\ \text{for some } T<\infty,
+\]
+with $\Cset$ in the lifted sense of Section~I. The set of denial-reachable states is $\Rset(0)$. This section is the formal definition of $\Rset(0)$ for the series: P3 states the same definition, and P2 uses the symbol in this sense. The equivalence between denial reachability and membership in $\Rset(0)$ is therefore definitional; the content of the definition is the quantifier order --- one recovery control, against every disturbance --- and the finite-time reach of $\Scert$ without entering $\Cset$.
+\section{Commit Safety}
+If every executed action satisfies $\mathrm{ALLOW}_{ideal}$, then every committed post-state lies in $\Rrob(\tau)$ in the repaired sense of P3. Unpacking the definition for a committed post-state $\x^+$: (i) no admissible lag trajectory from $\x^+$ meets $\Cset$ on $[0,\tau]$; (ii) $\mathcal{L}(\x^+,\tau)$ is nonempty; and (iii) every lag-reachable endpoint lies in $\Rset(0)$, so from every such endpoint a safe continuation exists --- a recovery control in $\mathcal{U}$, the recovery authority, driving the state to $\Scert$ without entering $\Cset$, against every disturbance. Therefore no committed transition can place the system in a state from which collapse is unavoidable under the assumed lag and disturbance model. No minimum inter-commit dwell is assumed: if a further commit occurs inside the window $[0,\tau]$, it is gated from the then-current state, and condition (i) applied to the previous post-state covers the elapsed prefix of every lag trajectory, so the invariant is maintained at every commit event.
+\section{Algorithmic Form}
+\begin{algorithm}
+\caption{Ideal Commit Gate}
+\begin{algorithmic}[1]
+\State $x_{next}\gets \Phiop(x,u)$
+\If{$x_{next}\notin\Rrob(\tau)$}
+    \State \Return DENY
+\Else
+    \State \Return ALLOW
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+\section{Conclusion}
+Commit-time admissibility shifts governance from state evaluation to transition evaluation. The paper's role in the series is foundational: it defines what it means to govern action exactly at the point of irreversibility.
+\end{document}

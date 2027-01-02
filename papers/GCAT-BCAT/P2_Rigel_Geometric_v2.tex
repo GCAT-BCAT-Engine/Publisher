@@ -1,0 +1,96 @@
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{cite}
+\title{\bf The Rigel Framework: Recoverability Geometry on the Normalized Simplex}
+\author{[Authors anonymized for submission]}
+
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\xt}{\tilde{\mathbf{x}}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Rset}{\mathcal{R}}
+\newcommand{\Rrob}{\mathcal{R}_{rob}}
+\newcommand{\Cset}{\mathcal{C}}
+\newcommand{\Scert}{\mathcal{S}_{cert}}
+\newcommand{\Phiop}{\Phi}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\Ri}{R_{\mathrm{Rigel}}}
+\newcommand{\Rigel}{\mathbf{R}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+\begin{abstract}
+We introduce the Rigel framework for geometric recoverability analysis on the normalized GCAT simplex. States are projected onto $\Delta^3$, collapse modes are identified with simplex faces, and the Rigel point serves as the balanced reference maximizing minimum face distance. We define the Rigel number as a ratio combining proximity to collapse and deviation from equilibrium, establish its monotonic properties, and show that recoverability is distinct from static admissibility. The framework supplies the recoverability layer that the static GCAT geometry does not provide.
+\end{abstract}
+\section{Introduction}
+GCAT answers a static capacity question: is the current state admissible? It does not answer whether a system can recover if it leaves that region or approaches collapse. Recoverability requires a different geometry.
+\section{Normalized State Space}
+For any nonzero state $\x\in[0,1]^4\setminus\{0\}$, define
+\[
+\xt=\frac{\x}{\|\x\|_1}\in\Delta^3,\qquad
+\Delta^3=\left\{y\in\mathbb{R}^4_+:\sum_{i=1}^4 y_i=1\right\}.
+\]
+\section{Rigel Point}
+Define the Rigel point
+\[
+\Rigel=\left(\tfrac14,\tfrac14,\tfrac14,\tfrac14\right).
+\]
+It maximizes the minimum coordinate over the simplex.
+\section{Collapse Geometry}
+Define the three capacity/trust collapse faces
+\[
+C_1=\{\xt_g=0\},\quad
+C_2=\{\xt_c=0\},\quad
+C_4=\{\xt_t=0\}.
+\]
+The aggregate collapse set is
+\[
+\Cset=C_1\cup C_2\cup C_4.
+\]
+The remaining face,
+\[
+F_a=\{\xt_a=0\},
+\]
+is a \emph{stagnation face}, not a collapse face. Zero autonomy is the safe terminal condition that admissibility requires as capacity vanishes ($a\to 0$ in the control paper); a state on $F_a$ with $g,c,t>0$ is parked, not collapsed, and safe mode approaches $F_a$ by design rather than avoiding it.
+The minimum coordinate is
+\[
+d_F(\xt)=\min_i \xt_i,
+\]
+the (unscaled) proximity to the nearest simplex face, any of the four; the Euclidean distance to that face within $\Delta^3$ is $\sqrt{4/3}\,d_F(\xt)$. It vanishes on $\Cset$ and on $F_a$ alike.
+Distance to the balanced interior point is
+\[
+d_\Delta(\xt,\Rigel)=\|\xt-\Rigel\|_2.
+\]
+\section{Rigel Number}
+Define the Rigel number
+\[
+\Ri(\xt)=\frac{d_F(\xt)}{d_F(\xt)+d_\Delta(\xt,\Rigel)+\delta},
+\]
+where $\delta>0$ is a small regularizer.
+It increases with face distance, decreases with distance from $\Rigel$, and tends to zero at every simplex face---at the collapse faces and at the stagnation face alike. It attains its unique global maximum on $\Delta^3$ exactly at the Rigel point: $d_F(\xt)\le\tfrac14$ with equality only at $\xt=\Rigel$, and $\Ri(\xt)\le d_F(\xt)/(d_F(\xt)+\delta)$ with the right-hand side increasing in $d_F$, so $\Ri(\xt)<\Ri(\Rigel)=1/(1+4\delta)$ whenever $\xt\ne\Rigel$.
+\section{Recoverability vs. Admissibility}
+Recoverability and admissibility are not identical. Admissibility depends on the absolute state $\x$ through the capacity margin $m(\x)$. Recoverability depends on the normalized geometry $\xt$ and the system's position relative to collapse and balance.
+
+The recoverability side of this distinction is made precise by the zero-lag recoverable set, defined here as elsewhere in the series: $\x\in\Rset(0)$ iff there is a recovery control $u(\cdot)$ such that for every disturbance signal $d(\cdot)$ the trajectory of $\dot{\x}=f(\x,u,d)$ from $\x$ avoids $\Cset$ for all $t\ge 0$ and reaches $\Scert$ in finite time; in particular $\Rset(0)\cap\Cset=\emptyset$. The Rigel number is a heuristic geometric score, not a recoverability measure: no result in this paper bounds $\Ri$ against membership in $\Rset(0)$ or in the lag-robust sets $\Rrob(\tau)$, and a high value of $\Ri$ does not certify that a recovery control exists.
+\section{Illustrative Regimes}
+\begin{table}[h]
+\centering
+\caption{Rigel Numbers ($\delta=0.05$; $d_F$ is the minimum coordinate, with Euclidean face distance $\sqrt{4/3}\,d_F$; labels are illustrative, pending a control model, and are not calibrated to feasible recovery)}
+\begin{tabular}{lcccccc}
+\hline
+System & $\xt$ & $d_F$ & $d_\Delta$ & $\Ri$ & Label \\
+\hline
+Drone & (0.222,0.333,0.278,0.167) & 0.167 & 0.124 & 0.49 & Marginal \\
+Human & (0.270,0.216,0.189,0.324) & 0.189 & 0.104 & 0.55 & Moderate \\
+Consensus & (0.400,0.100,0.075,0.425) & 0.075 & 0.326 & 0.17 & Rigid \\
+\hline
+\end{tabular}
+\end{table}
+With $\delta=0.05$, the values of $\Ri$ recomputed from the tabulated $d_F$ and $d_\Delta$ are $0.490$ (Drone), $0.551$ (Human), and $0.166$ (Consensus), matching the printed roundings.
+\section{Conclusion}
+We presented the Rigel framework as a geometric theory of recoverability on the normalized simplex. It provides the second axis required by the series: not merely whether a state is admissible, but whether it is structurally positioned to recover.
+\end{document}
