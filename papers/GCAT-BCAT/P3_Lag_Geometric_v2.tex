@@ -1,0 +1,133 @@
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{cite}
+\title{\bf Governance Under Lag: A Geometric Framework for Recoverability}
+\author{[Authors anonymized for submission]}
+
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\xt}{\tilde{\mathbf{x}}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Rset}{\mathcal{R}}
+\newcommand{\Rrob}{\mathcal{R}_{rob}}
+\newcommand{\Cset}{\mathcal{C}}
+\newcommand{\Scert}{\mathcal{S}_{cert}}
+\newcommand{\Phiop}{\Phi}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\Ri}{R_i}
+\newcommand{\Rigel}{\mathbf{R}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+\begin{abstract}
+We extend the admissibility and recoverability stack to systems operating under temporal lag. Observation delay, decision delay, and actuation delay together create a window during which the system evolves without corrective intervention. We formalize lag-reachable sets, define robust and existential recoverability under delay, prove monotonic degradation of the robust region with lag (and of the existential region, under a stated saturation hypothesis), and introduce a lag-adjusted Rigel number defined as a worst case over the whole lag interval. The framework shows how delay transforms recoverability from a pointwise property into a set-based condition.
+\end{abstract}
+\section{Lag Decomposition}
+Let total lag be
+\[
+\tau=\tau_{obs}+\tau_{dec}+\tau_{act}.
+\]
+\section{Lag-Reachable Sets}
+Let the uncontrolled lag dynamics be
+\[
+\dot{\x}=f_0(\x,d),
+\]
+with bounded disturbance $d\in\mathcal{D}$, and assume solutions exist on every finite interval for every admissible disturbance signal $d(\cdot)$. Recovery, once intervention resumes, is governed by the controlled dynamics
+\[
+\dot{\x}=f(\x,u,d),\qquad u\in\mathcal{U},\ d\in\mathcal{D},
+\]
+in which the disturbance continues to act throughout recovery; recoverability below is therefore robust in $d$.
+
+\medskip
+\noindent\textbf{Assumption A1 (idle embedding).} There is an admissible idle control $u_{idle}\in\mathcal{U}$ with $f(\x,u_{idle},d)=f_0(\x,d)$ for all $\x$ and $d$: the uncontrolled lag motion is available as a recovery control.
+
+\medskip
+The lag-reachable set from an initial state $\x_0$ is
+\[
+\mathcal{L}(\x_0,\tau)=\{\x(\tau): \dot{\x}=f_0(\x,d),\ \x(0)=\x_0,\ d\in\mathcal{D}\}.
+\]
+The interval (prefix-closed) lag-reachable set is the union over the whole window,
+\[
+\mathcal{L}^{[0,\tau]}(\x_0)=\{\x(t): t\in[0,\tau],\ \dot{\x}=f_0(\x,d),\ \x(0)=\x_0,\ d\in\mathcal{D}\},
+\]
+which is nested: $\mathcal{L}^{[0,\tau_1]}(\x_0)\subseteq\mathcal{L}^{[0,\tau_2]}(\x_0)$ for $\tau_1<\tau_2$. The safe lag-reachable set is
+\[
+\mathcal{L}_{safe}(\x_0,\tau)=\{\x(\tau)\in\mathcal{L}(\x_0,\tau): \x(t)\notin\Cset,\ \forall t\in[0,\tau]\},
+\]
+and $\mathcal{L}^{[0,\tau]}_{safe}(\x_0)$ is defined analogously over visited states.
+\section{Time-Conditioned Recoverability}
+The zero-lag recoverable set, used throughout, is defined here: $\x\in\Rset(0)$ iff there is a recovery control $u(\cdot)$ such that for every disturbance signal $d(\cdot)$ the trajectory of $\dot{\x}=f(\x,u,d)$ from $\x$ avoids $\Cset$ for all $t\ge 0$ and reaches $\Scert$ in finite time. In particular $\Rset(0)\cap\Cset=\emptyset$.
+
+Define robust lag recoverability by
+\[
+\x_0\in\Rrob(\tau)\iff
+\begin{cases}
+\text{(i)}\ \x(t)\notin\Cset,\ \forall t\in[0,\tau],\ \text{for every admissible } d(\cdot),\\
+\text{(ii)}\ \mathcal{L}(\x_0,\tau)\neq\emptyset,\\
+\text{(iii)}\ \mathcal{L}(\x_0,\tau)\subseteq \Rset(0).
+\end{cases}
+\]
+Condition (i) is the non-collapse requirement the subset form alone lacked: under (i), $\mathcal{L}_{safe}(\x_0,\tau)=\mathcal{L}(\x_0,\tau)$, so (ii)--(iii) read $\mathcal{L}_{safe}(\x_0,\tau)=\mathcal{L}(\x_0,\tau)\neq\emptyset$ and $\mathcal{L}_{safe}(\x_0,\tau)\subseteq\Rset(0)$. A state all of whose lag trajectories collapse satisfies none of this: it is not robustly recoverable at any $\tau$. At $\tau=0$ the conditions reduce to $\Rrob(0)=\Rset(0)$.
+
+Define existential lag recoverability by
+\[
+\x_0\in\mathcal{R}_{ex}(\tau)\iff \mathcal{L}_{safe}(\x_0,\tau)\cap \Rset(0)\neq\emptyset,
+\]
+i.e.\ some admissible disturbance realization keeps the trajectory out of $\Cset$ on all of $[0,\tau]$ and ends in $\Rset(0)$.
+\section{Monotonic Degradation}
+\textbf{Theorem.} If $\tau_1<\tau_2$, then
+\[
+\Rrob(\tau_2)\subseteq \Rrob(\tau_1),\qquad
+\mathcal{R}_{ex}(\tau_2)\subseteq \mathcal{R}_{ex}(\tau_1),
+\]
+the first inclusion unconditionally, the second under Assumption A2 below.
+
+\medskip
+\noindent\textit{Proof (robust).} Let $\x_0\in\Rrob(\tau_2)$. Restricting any disturbance signal on $[0,\tau_2]$ to $[0,\tau_1]$ gives (i) at $\tau_1$, and trajectories exist, giving (ii). For (iii), fix a disturbance $d_1(\cdot)$ on $[0,\tau_1]$ with endpoint $\x_1=\x(\tau_1)$, and extend it arbitrarily to $[0,\tau_2]$. By (i) and (iii) at $\tau_2$, every such extension avoids $\Cset$ on $[0,\tau_2]$ and ends in $\Rset(0)$. From $\x_1$, apply the idle control $u_{idle}$ on $[\tau_1,\tau_2]$: by A1 this reproduces the lag motion, so under every disturbance continuation the state avoids $\Cset$ and lands in $\Rset(0)$; following it with a recovery control for the landing state, which exists by the definition of $\Rset(0)$, gives a recovery control for $\x_1$ valid for all disturbances. Hence $\x_1\in\Rset(0)$. As $d_1$ was arbitrary, $\mathcal{L}(\x_0,\tau_1)\subseteq\Rset(0)$, and $\x_0\in\Rrob(\tau_1)$. $\square$
+
+\medskip
+\noindent\textbf{Assumption A2 (lag saturation of $\Rset(0)$).} Every state from which some collapse-free lag trajectory reaches $\Rset(0)$ is itself in $\Rset(0)$.
+
+\medskip
+\noindent\textit{Proof (existential, under A2).} Let $\x_0\in\mathcal{R}_{ex}(\tau_2)$ with witness signal $d(\cdot)$: no collapse on $[0,\tau_2]$ and $\x(\tau_2)\in\Rset(0)$. The restriction of $d$ to $[\tau_1,\tau_2]$ is a collapse-free lag trajectory from $\x(\tau_1)$ to $\Rset(0)$, so by A2, $\x(\tau_1)\in\Rset(0)$; the restriction to $[0,\tau_1]$ then witnesses $\x_0\in\mathcal{R}_{ex}(\tau_1)$. $\square$
+
+\medskip
+\noindent\textit{Remark.} A2 is not removable: without it, a lag trajectory may enter $\Rset(0)$ only after $\tau_1$, and the existential inclusion can fail. The robust inclusion needs no such hypothesis because its quantifiers range over all continuations.
+\section{Critical Lag}
+For each state $\x_0$, define the critical lag
+\[
+\tau_{crit}(\x_0)=\sup\{\tau:\x_0\in\Rrob(\tau)\}.
+\]
+By the Theorem, $\{\tau:\x_0\in\Rrob(\tau)\}$ is an interval with left endpoint $0$, so $\tau_{crit}$ is the exact threshold: $\x_0$ is robustly recoverable for every $\tau<\tau_{crit}(\x_0)$ and for no $\tau>\tau_{crit}(\x_0)$. Collapsed lags cannot enter the supremum, since states in $\Cset$ satisfy $\x_0\notin\Rrob(\tau)$ for every $\tau\ge 0$.
+\section{Lag-Adjusted Rigel Number}
+Define the lag-adjusted Rigel number as a worst case over the whole lag interval:
+\[
+\Ri(\x_0;\tau)=
+\begin{cases}
+\inf_{\x_t\in\mathcal{L}^{[0,\tau]}_{safe}(\x_0)} \Ri(\x_t), & \text{if }\x_0\in\Rrob(\tau),\\
+0, & \text{otherwise.}
+\end{cases}
+\]
+When $\x_0\in\Rrob(\tau)$ the set in the infimum is nonempty (it contains $\mathcal{L}(\x_0,\tau)$), so the score is a genuine infimum, never $+\infty$; the empty case is assigned the value $0$ by the second branch. The score is nonincreasing in $\tau$: while $\x_0\in\Rrob(\tau)$ the infimum is taken over the nested, growing sets $\mathcal{L}^{[0,\tau]}_{safe}(\x_0)$ and can only fall, and once $\tau$ exceeds $\tau_{crit}(\x_0)$ the second branch applies and the score is $0$ from then on. Endpoint-only evaluation would not have this property, since drift toward balance can raise the endpoint score while the interval worst case cannot rise.
+\section{Illustrative Regimes}
+The values in Table~I are \emph{uncomputed hypothetical regimes}: no model $(f_0,\mathcal{D},\Rset(0))$ has been specified for them and no reachability calculation has been performed. They illustrate the regimes the definitions separate, and stand as placeholders pending published models and reproducible computation of $\tau_{crit}$ for each row.
+\begin{table}[h]
+\centering
+\caption{Critical Lag (Illustrative, Uncomputed)}
+\begin{tabular}{lcccc}
+\hline
+System & $\tau_{typical}$ & $\tau_{crit}$ & Sensitivity & Regime \\
+\hline
+Drone & 0.8s & $\sim$0.6s & High & Sub-second critical \\
+Human & 48hr & $\sim$72hr & Moderate & Multi-day ceiling \\
+Consensus & 5min & $\sim$15min & Low & Wide tolerance \\
+\hline
+\end{tabular}
+\end{table}
+\section{Conclusion}
+Lag transforms recoverability from a pointwise property into a set-based condition over reachable states. This paper provides the temporal bridge needed before commit-time enforcement can be stated meaningfully.
+\end{document}
