@@ -1,6 +1,6 @@
 {
   "registry": "gcat_bcat_cosmos_claim_registry",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "status": "initial_scaffold",
   "scope": "Physics-facing GCAT/BCAT claims in academic/cosmos.",
   "does_not_claim": [
@@ -172,15 +172,15 @@
       "claim_layer": "governance_formal",
       "validation_status": "model_level_reproducible",
       "source_artifacts": [
-        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex"
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v2.tex"
       ],
-      "summary": "In the keyed-segment demonstrations (counted record: DEMO__KEYED__SEGMENTS__001 at SHA-256 resolution, 002 at SHA-512; segments of 2/3/5 entries), the entropy cost of recording is a fixed per-segment cost (one ephemeral key, 256 bits at run 001) independent of segment length, and the fold dissipates nothing per entry: reconstruction cost equals generation cost at run 001, and exceeds it by exactly one work unit per segment (generation side) at run 002.",
+      "summary": "In the keyed-segment demonstrations (counted record: DEMO__KEYED__SEGMENTS__001 at SHA-256, 002 at SHA-512 segment work; segments of 2/3/5 entries), per-entry generation and reconstruction work is symmetric by construction, and the only generation-side work with no reconstruction counterpart is the per-segment boundary bookkeeping: the key digest at the opening (both runs) and one SHA-256 boundary-translation hash (run 002). The segment's entropy term, its ephemeral key, is 256 bits in both runs, generated at the segment's opening and independent of segment length. Dissipation is not defined by the counted work, and no per-entry dissipation figure is inferred from the counts. (Restated in P14 v2 per DEFECT__LEDGER__01; the v1 form inferred zero per-entry dissipation from matched counts.)",
       "external_baseline_needed": false,
       "candidate_external_baselines": [],
       "observable_required": "Generation and reconstruction costs in counted hash work units, per segment.",
       "units_or_normalization_required": "counted SHA work units at the chain resolution",
-      "failure_condition": "A counted run in which dissipation grows per entry inside the fold.",
-      "safe_public_language": "In the demonstrated construction, recording entropy is paid at segment boundaries, not distributed across entries."
+      "failure_condition": "A counted run in which the generation-reconstruction asymmetry (symmetrized counting, P14 v2 Section III) grows per entry rather than standing as a per-segment constant.",
+      "safe_public_language": "In the demonstrated construction, the counted asymmetry of recording sits at segment boundaries, not distributed across entries."
     },
     {
       "claim_id": "COSMOS-RECORD-004",
@@ -202,55 +202,55 @@
     },
     {
       "claim_id": "COSMOS-RECORD-005",
-      "title": "The entropy bound is a time bound",
+      "title": "The key lifetime figure is a calculated time budget",
       "claim_layer": "governance_formal",
       "validation_status": "model_level_reproducible",
       "source_artifacts": [
-        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex"
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v2.tex"
       ],
-      "summary": "In the counted record the entropy bound is realized as a duration: key lifetime L = C_gen / rate with rate = C_recon / T_recon; nothing sealed outlives one full reconstruction of its segment. The fold time per entry is scale-invariant across the record (approximately 31-35 microseconds per entry, both resolutions, all segment lengths).",
+      "summary": "In the counted record the key lifetime figure L = C_gen / rate, rate = C_recon / T_recon, is a calculated budget (an accounting identity), not an enforced or realized bound: L equals one reconstruction time at run 001 and exceeds it at run 002, L = (1 + 1/C_recon) * T_recon (10/9, 14/13, 22/21). Nothing in the demonstrations enforces L: each key was used for 300 timed reconstructions before retirement, generation time alone exceeded L in all six cases, and measured key lifetimes stand at roughly 300 times L or more. Reconstruction time per entry is 29.5-32.2 microseconds, approximately constant over the lengths tested (2-5 entries, two runs); no scale invariance is claimed. A post-retirement control executed on the demonstrations' own code (2027-01-01, POST__RETIREMENT__TEST__01) found: reconstruction with no key cannot run, and with an empty or fresh wrong key returns NON_MATCH on all six segments; the keyless fold replay returns MATCH; but the scripts' retirement step leaves the construction loop's key variable uncleared, and that surviving reference reopens the third segment with MATCH in both runs. The demonstrations establish that reconstruction requires the key; they do not establish that the key was destroyed. (Restated in P14 v2 per DEFECT__LEDGER__01; the v1 claim that nothing sealed outlives one full reconstruction is withdrawn.)",
       "external_baseline_needed": false,
       "candidate_external_baselines": [],
       "observable_required": "Key lifetime bound and fold time per entry, per segment.",
       "units_or_normalization_required": "seconds and counted work units at the chain resolution",
-      "failure_condition": "A sealed segment verifiably outliving one full reconstruction of its interior at the stated resolution.",
-      "safe_public_language": "In this construction, entropy bounds are enforced as time bounds through the reconstruction rate."
+      "failure_condition": "The counted quantities fail to recompute as stated, or a post-retirement reconstruction of a segment interior succeeds without that segment's key.",
+      "safe_public_language": "In this construction the entropy figure converts, through the reconstruction rate, to a calculated time budget; enforcing that budget is a separate act the demonstrations did not perform."
     },
     {
       "claim_id": "COSMOS-RECORD-006",
       "title": "Fold-price correspondence with the Margolus-Levitin bound",
       "claim_layer": "physics_analogy",
-      "validation_status": "external_baseline_compared",
+      "validation_status": "external_baseline_scaffolded",
       "source_artifacts": [
-        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex"
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v2.tex"
       ],
-      "summary": "The key-lifetime inequality of COSMOS-RECORD-005 and the Margolus-Levitin transition-rate bound (maximum rate 2E/(pi*hbar)) share one form: a scale-free price law for reconstruction, E_fold(tau) = (pi/2)*hbar/tau at resolution tau, with dimensionless constant pi/2. Claimed as a correspondence of form between the formalism and the physical bound, not an identity of mechanism.",
+      "summary": "A conditional correspondence at analogy grade. The key-lifetime budget of COSMOS-RECORD-005 and the Margolus-Levitin bound do not share an inequality: L is an upper limit on a duration computed as work over measured rate, while Margolus-Levitin is a lower limit on a duration set by energy and a universal constant. What physics supplies is a conditional lower bound only: IF a fold step is modeled as the evolution of a physical system to an orthogonal state, THEN a step completed in time tau_step requires E >= (pi/2)*hbar/tau_step. No map from record operations (hash evaluations) to orthogonal transitions is supplied, and the bound is necessary, not sufficient. (Restated in P14 v2 per DEFECT__LEDGER__01; the v1 shared-inequality / scale-free price-law form is withdrawn.)",
       "external_baseline_needed": true,
       "candidate_external_baselines": [
         "Margolus-Levitin bound (Margolus & Levitin, 1998)"
       ],
       "observable_required": "Fold price as a function of resolution, compared against (pi/2)*hbar/tau.",
       "units_or_normalization_required": "energy per folding thread at a stated temporal resolution",
-      "failure_condition": "A scale at which the fold price departs from the (pi/2)*hbar/tau form under the stated assumptions.",
-      "safe_public_language": "The formalism's lifetime bound and the physical transition-rate bound share one inequality form; we claim the correspondence of form, not of mechanism."
+      "failure_condition": "A derivation, from stated assumptions, either establishing the map from fold steps to orthogonal transitions (promoting the claim) or showing the conditional form misstated.",
+      "safe_public_language": "If a reconstruction step were a physical evolution to an orthogonal state, physics would price it at no less than (pi/2)*hbar per unit of step time; whether record folds are such steps is a hypothesis, not a premise."
     },
     {
       "claim_id": "COSMOS-RECORD-007",
       "title": "Self-interpretation bound",
       "claim_layer": "physics_analogy",
-      "validation_status": "external_baseline_compared",
+      "validation_status": "external_baseline_scaffolded",
       "source_artifacts": [
-        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex"
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v2.tex"
       ],
-      "summary": "An interpreter inside the field, at energy E, completes at most 2E/(pi*hbar) transitions per second; at one electron rest energy that is 2/pi (approx. 0.64) transitions per Compton time, so it cannot complete even one transition at its own finest characteristic scale within its own characteristic time. The complete field map at Planck resolution is computable only with (pi/2)*E_P (approx. 3.07e9 J) per folding thread.",
+      "summary": "Conditional form of the self-interpretation bound. An interpreter modeled as a Margolus-Levitin system, at energy E above its ground state, completes at most 2E/(pi*hbar) orthogonal transitions per second; under the convention tau = hbar/E for characteristic time, that is 2/pi (approx. 0.64) transitions per characteristic time at its own energy - a unit conversion under the stated convention (with tau = h/E it reads 4), not a measured constant of the formalism. A fold step at Planck resolution requires at least (pi/2)*E_P (approx. 3.07e9 J); the bound is necessary, not sufficient, and no system is claimed able to compute the complete map on carrying that energy. Whether an interpreting system's reading of its field is such a transition sequence is the hypothesis this claim records. (Restated in P14 v2 per DEFECT__LEDGER__01.)",
       "external_baseline_needed": true,
       "candidate_external_baselines": [
         "Margolus-Levitin bound (Margolus & Levitin, 1998)"
       ],
       "observable_required": "Transitions completable per characteristic time at a stated energy, computed from the rate bound.",
       "units_or_normalization_required": "dimensionless transition counts; energy in joules or electron rest energies",
-      "failure_condition": "A construction in which a system completes its own finest-resolution fold within its characteristic time at its own energy.",
-      "safe_public_language": "Under the stated rate bound, no system interprets its own complete field map from inside at its finest resolution."
+      "failure_condition": "A derivation showing an interpreter, modeled as stated, completing its own finest-resolution fold within its characteristic time at its own energy; or a showing that the conditional form is misstated.",
+      "safe_public_language": "Under the stated physical bound, a system reading its own field from inside pays for the reading at the same rate as any other transition; the bound is a floor on cost, not a promise of computability."
     },
     {
       "claim_id": "COSMOS-RECORD-008",
