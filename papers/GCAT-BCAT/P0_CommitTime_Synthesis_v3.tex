@@ -1,0 +1,119 @@
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx,algorithm,algpseudocode,booktabs,listings}
+\usepackage{cite}
+\title{\bf Commit-Time Governance: Enforcing Recoverability at the Point of Action}
+\author{[Authors anonymized for submission]}
+
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\xt}{\tilde{\mathbf{x}}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Rset}{\mathcal{R}}
+\newcommand{\Rrob}{\mathcal{R}_{rob}}
+\newcommand{\Cset}{\mathcal{C}}
+\newcommand{\Scert}{\mathcal{S}_{cert}}
+\newcommand{\Phiop}{\Phi}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\Ri}{R_i}
+\newcommand{\Rigel}{\mathbf{R}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+\begin{abstract}
+We introduce commit-time governance: a minimal enforcement mechanism that checks whether an action can be recovered from at the exact moment it becomes irreversible. Current systems separate governance into pre-action policy and post-action audit, leaving the commit—the point of no return—ungoverned. We close this gap with four contributions: (1) a commit admissibility condition based on recoverability rather than static legitimacy alone; (2) an executable gate—a fixed-dimensional check against precomputed thresholds—with benchmark results reported in summary form; (3) a soundness argument for the gate with respect to a certified safe subset, based on the two margin functions of Section IV and conditional on the calibration assumptions C1 and C2 stated in full in Section V; and (4) an adversarial analysis: within a calibration envelope, soundness under bounded perturbations holds for the tightened gate of the companion adversarial analysis (P8), and degradation outside the envelope is fail-closed by intent. The framework operates on a four-dimensional state space $(g,c,a,t)$ and is deliberately narrow: it governs commits, not trajectories.
+\end{abstract}
+\section{Introduction}
+Governance systems usually act either before execution (policy, guardrails, authorization) or after execution (monitoring, audit, remediation). Both approaches miss the critical moment at which intention becomes irreversible effect.
+We define \emph{commit-time governance} as follows: an action is allowed if and only if the post-commit state remains robustly recoverable under lag. This reframes governance from a static question—whether the current state is legitimate—to a transition question—whether the system can still recover after the proposed action takes effect.
+\section{Minimal Formal Setup}
+Let the system state be
+\[
+\x=(g,c,a,t)\in[0,1]^4.
+\]
+Define the legitimacy capacity
+\[
+\Lam(\x)=K g^\alpha c^\beta t^\gamma,
+\]
+with $K>0$ and $\alpha,\beta,\gamma>0$. The admissible region is
+\[
+\A=\{\x: m(\x)\ge 0\},\qquad m(\x)=\Lam(\x)-a.
+\]
+The dynamics $\dot{\x}=f(\x,u,d)$, the collapse set $\Cset$, the admissible control and disturbance classes, and the lag-evolved set $\mathcal{L}(\x_0,\tau)$ of states reachable at the end of the lag are as defined in the companion lag treatment (P3); this paper takes those primitives as given and states no dynamics of its own. The zero-lag recoverable set is P3's definition, used throughout the series: $\x\in\Rset(0)$ iff there is a recovery control $u(\cdot)$ such that for every disturbance signal $d(\cdot)$ the trajectory of $\dot{\x}=f(\x,u,d)$ from $\x$ avoids $\Cset$ for all $t\ge 0$ and reaches $\Scert$ in finite time, where $\Scert$ is the certified subset of Section IV. Let $\Rrob(\tau)$ denote the robust recoverable region under total lag
+\[
+\tau=\tau_{obs}+\tau_{dec}+\tau_{act},
+\]
+namely the set of states $\x_0$ such that (i) every lag trajectory from $\x_0$ avoids $\Cset$ on $[0,\tau]$, for every admissible disturbance; (ii) $\mathcal{L}(\x_0,\tau)\neq\emptyset$; and (iii) $\mathcal{L}(\x_0,\tau)\subseteq\Rset(0)$.
+Normalize states above the floor $s_{min}$ of Section IV by
+\[
+\xt=\frac{\x}{\|\x\|_1}\in\Delta^3,
+\]
+where $\Delta^3=\{y\in\mathbb{R}^4_+:\sum_i y_i=1\}$. The normalization is defined only for $\|\x\|_1\ge s_{min}$; below the floor no barrier quantity below is evaluated, and the gate denies. Let the Rigel point be
+\[
+\Rigel=\left(\tfrac14,\tfrac14,\tfrac14,\tfrac14\right),
+\]
+and define
+\[
+d_F(\xt)=\min_i \xt_i,\qquad d_\Delta(\xt,\Rigel)=\|\xt-\Rigel\|_2.
+\]
+\section{The Commit Gate}
+The commit operator is
+\[
+\Phiop(\x,u)=\mathrm{clip}_{[0,1]^4}(\x+u).
+\]
+The ideal admissibility condition is
+\[
+\mathrm{ALLOW}_{ideal}(u;\x,\tau)\iff \Phiop(\x,u)\in\Rrob(\tau).
+\]
+The implemented gate issues $\mathrm{ALLOW}_{impl}(u;\x,\tau)$ iff $\Phiop(\x,u)\in\Scert(\tau)$, with $\Scert(\tau)$ as defined in Section IV.
+\textbf{Commit Safety.} If every executed action satisfies $\mathrm{ALLOW}_{ideal}$, then no committed transition places the system in a state from which collapse is unavoidable under the modeled lag and disturbance assumptions.
+\textit{Proof sketch.} By induction over commit events. The base state is assumed robustly recoverable. Each allowed transition preserves membership in $\Rrob(\tau)$, so no committed post-state lies outside $\Rrob(\tau)$. The claim covers committed post-states; the system's behaviour between commits is outside its scope, and a claim about inter-commit intervals would require a separate forward-invariance premise, which this paper does not make. \hfill $\blacksquare$
+\section{Executable Evidence}
+The executable reference implementation evaluates a post-commit state against
+\[
+\Scert(\tau)=\{\x: \|\x\|_1\ge s_{min}\ \wedge\ B_F(\xt)>0\ \wedge\ B_D(\xt)>0\},
+\]
+where $s_{min}>0$ is a fixed norm floor, as in the companion executable and formal treatments (P6, P7): the two distances below are defined only away from the origin, so a state below the floor is never certified. The margin functions are
+\[
+B_F(\xt)=d_F(\xt)-\epsilon_{crit}(\tau),\qquad
+B_D(\xt)=d_{max}(\tau)-d_\Delta(\xt,\Rigel).
+\]
+Membership in $\Scert(\tau)$ is sufficient, under the calibration assumptions C1 and C2 of Section V, for membership in $\Rrob(\tau)$. Whether it is necessary is not established here; the error set of Section V may be empty. A post-commit state with $\|\Phiop(\x,u)\|_1<s_{min}$ is below the floor, is not a member of $\Scert(\tau)$, and is denied by the implemented gate.
+\begin{table}[h]
+\centering
+\caption{Gate Performance}
+\begin{tabular}{lcccc}
+\toprule
+Scenario & Actions & Allowed & Denied & Recovery \\
+\midrule
+Drone & 4 & 3 & 1 & --- \\
+Human & 9 & 8 & 1 & 1 of 1 \\
+Consensus & 11 & 10 & 1 & 1 of 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+The Gate Performance rows are the rows of the companion executable paper (P6, Table 1), which is their source. Each scenario contains exactly one denial, so each recovery figure is a count over a single denied case, reported as a count and not a rate. The Drone recovery entry is withdrawn, as in P6: under the recovery criterion stated there, the recorded recovery move does not establish return to an admissible state for the Drone parameters. The rows are reported results. The reference implementation, its inputs, the scenario state--action sequences, and the values of $\epsilon_{crit}(\tau)$ and $d_{max}(\tau)$ underlying the rows are not included in this paper, and the rows cannot be replayed from this document alone.
+\section{Certified Approximation}
+The soundness of the certified approximation is conditional on two calibration assumptions, stated here in the form in which the companion formal treatment (P7) states them. C1 (uniform path safety): $B_F(\xt_0)>0$ implies that for every admissible disturbance $d(\cdot)$, the lag trajectory from $\x_0$ satisfies $\x(t)\notin\Cset$ for all $t\in[0,\tau]$. C2 (terminal recoverability, all endpoints): $B_D(\xt_0)>0$ implies $\mathcal{L}(\x_0,\tau)\subseteq\Rset(0)$: every state reachable at the end of the lag lies in $\Rset(0)$. Under calibration assumptions C1 and C2,
+\[
+\Scert(\tau)\subseteq\Rrob(\tau):
+\]
+by C1, every lag trajectory from a certified state avoids $\Cset$ on $[0,\tau]$, which is condition (i) of $\Rrob(\tau)$; solutions exist, condition (ii); and by C2 every lag endpoint lies in $\Rset(0)$, condition (iii). This is Theorem 2 of P7, stated there under the same conditions and definitions. No derivation of C1 or C2 from more primitive dynamics is given in this paper.
+Therefore, since the implemented gate issues $\mathrm{ALLOW}_{impl}(u;\x,\tau)$ only for post-commit states in $\Scert(\tau)$,
+\[
+\mathrm{ALLOW}_{impl}(u;\x,\tau)\Rightarrow \mathrm{ALLOW}_{ideal}(u;\x,\tau).
+\]
+The approximation error set is
+\[
+\mathcal{E}(\tau)=\Rrob(\tau)\setminus\Scert(\tau),
+\]
+which collects any recoverable states the implementation rejects; this paper does not show that it is nonempty.
+\section{Adversarial Robustness}
+Within a calibration envelope, bounded perturbations preserve soundness for the tightened gate of the companion adversarial analysis (P8): the gate evaluated at a padded lag $\tau^\dagger=\hat{\tau}+\Delta_\tau^-$, a trusted lower bound on the true lag within the envelope, with the norm floor raised above the calibration bound, $s_{min}>\Delta_\x^{cal}$, and both margin tests tightened by $\eta=2\Delta_\x^{cal}/s_{min}$. For that gate, P8 proves that certification under observation coincides with direct certification, via Theorem 2 of P7. The untightened gate of Section IV carries no such claim. The threshold functions satisfy the monotonicity the lag claims require: $\epsilon_{crit}$ is nondecreasing in $\tau$ and $d_{max}$ is nonincreasing in $\tau$, so both margins are nonincreasing in $\tau$ and inflated lag only makes the test stricter; deflation is the safety-degrading direction and is countered by the padded evaluation. Boundary surfing does not violate pointwise safety, but it can exploit the absence of trajectory-level monitoring. Whether recovery disruption is tolerated while the disturbance remains within a contraction budget of the recovery controller is a conjecture: no recovery controller, contraction budget, or disturbance bound is defined in this paper or in P8, and no tolerance bound is proved.
+Outside the calibration envelope, the intended behavior is fail-closed: denial, safe mode, or external intervention. That behavior is intended, not established: the gate reads only the observed state and the lag, and cannot detect that the envelope has been exceeded. Within the envelope, and for perturbations the system can detect, the residual risk is operational slowdown or false negatives. No claim is made that allowance outside the envelope cannot be silent.
+\section{Conclusion}
+Commit-time governance enforces recoverability at the point of action. It is a minimal mechanism—a fixed-dimensional check against precomputed thresholds—that closes the gap between pre-action policy and post-action audit. Its scope is intentionally narrow and therefore auditable: it governs commits, not trajectories.
+\end{document}
