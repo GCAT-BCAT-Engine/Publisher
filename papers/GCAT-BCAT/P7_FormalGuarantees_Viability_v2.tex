@@ -1,0 +1,87 @@
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{cite}
+\title{\bf Formal Guarantees for Commit-Time Governance: Viability, Margins, and Reachability}
+\author{[Authors anonymized for submission]}
+
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\xt}{\tilde{\mathbf{x}}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Rset}{\mathcal{R}}
+\newcommand{\Rrob}{\mathcal{R}_{rob}}
+\newcommand{\Cset}{\mathcal{C}}
+\newcommand{\Scert}{\mathcal{S}_{cert}}
+\newcommand{\Phiop}{\Phi}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\Ri}{R_i}
+\newcommand{\Rigel}{\mathbf{R}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+\begin{abstract}
+We formalize the relationship between exact recoverability and the executable commit-time gate. Commit admissibility is expressed as a viability condition under lag, using the same uncontrolled lag model as the recoverability stack (P3): no corrective control acts during the lag window, and recovery control resumes afterward as a nonanticipative strategy. Under that shared model the viability kernel under lag is exactly the robust lag-recoverable region. The implementation is shown to operate on a certified subset of that region, and soundness of the certified subset is proved from two strengthened conditions: uniform path safety over the whole lag window, and recoverability of every lag-reachable endpoint, not only of the committed state. The approximation error is characterized exactly as the false-negative set; no boundary-distance estimate is claimed.
+\end{abstract}
+\section{Viability Formulation}
+Consider the controlled dynamics
+\[
+\dot{\x}=f(\x,u,d),
+\]
+with bounded disturbance $d\in\mathcal{D}$. We use P3's lag model throughout: on the lag window $[0,\tau]$ no corrective intervention occurs and the motion is the uncontrolled lag dynamics $\dot{\x}=f_0(\x,d)$ (equivalently, the idle control of P3's Assumption A1). Corrective control resumes on $[\tau,T]$ only, and ``control'' everywhere in this paper means a nonanticipative feedback strategy: the control at time $t$ may depend on the state and on the disturbance history up to $t$, never on future disturbance. The zero-lag recoverable set $\Rset(0)$ is P3's: recovery from a state in $\Rset(0)$ is by such a strategy, against every disturbance signal.
+
+Define the viability kernel under lag by
+\[
+\mathrm{Viab}(\tau)=\left\{\x_0:
+\forall d(\cdot),\ 
+\x(t)\notin\Cset\ \forall t\in[0,\tau],\ 
+\x(\tau)\in\Rset(0),\ \text{under } \dot{\x}=f_0(\x,d)\right\}.
+\]
+
+\textbf{Theorem 1.} $\mathrm{Viab}(\tau)=\Rrob(\tau)$, with $\Rrob(\tau)$ as repaired in P3.
+
+\medskip
+\noindent\textit{Proof.} The trajectory sets are identical: both definitions range over the solutions of $\dot{\x}=f_0(\x,d)$ from $\x_0$ for all admissible $d(\cdot)$. Under this identification, $\x_0\in\mathrm{Viab}(\tau)$ says that every lag trajectory avoids $\Cset$ on $[0,\tau]$ and ends in $\Rset(0)$; that is, $\mathcal{L}(\x_0,\tau)\subseteq\Rset(0)$ with no trajectory meeting $\Cset$, which are conditions (i) and (iii) of P3's definition, and (ii) holds since solutions exist. The conditions coincide, so the sets are equal. Both inclusions are this single identification read in the two directions. $\square$
+
+\medskip
+\noindent The earlier form of this equivalence, in which a control $u(\cdot)$ acted during $[0,\tau]$ under the quantifier order $\forall d(\cdot)\,\exists u(\cdot)$, described a different system --- one with anticipative corrective control inside the lag window --- and is withdrawn.
+\section{Margin Functions}
+The executable gate uses the two margin functions
+\[
+B_F(\xt)=d_F(\xt)-\epsilon_{crit}(\tau),\qquad
+B_D(\xt)=d_{max}(\tau)-d_\Delta(\xt,\Rigel),
+\]
+where $\xt=\x/\|\x\|_1$ is the normalized state. (These are margins --- threshold functions of the two distances --- not barrier certificates; no derivative or decrease condition is asserted for them.) Because the distances are angular, they are defined only away from the origin; the certified subset therefore carries a norm floor. Let $s_{min}>0$ and define
+\[
+\Scert(\tau)=\{\x: \|\x\|_1\ge s_{min},\ B_F(\xt)>0\ \wedge\ B_D(\xt)>0\}.
+\]
+The thresholds are not free parameters. Let $\delta(\tau)$ be a bound, in the normalized geometry, on the displacement of the state over the lag window under $f_0$ for $d\in\mathcal{D}$, obtained from a Lipschitz constant of $f_0$ and the disturbance bound. Set $\epsilon_{crit}(\tau)=\epsilon_0+\delta(\tau)$ for a fixed separation $\epsilon_0>0$, and choose $d_{max}(\tau)$ so that $\{y: d_\Delta(\tilde{y},\Rigel)\le d_{max}(\tau)-\delta(\tau)\}$ is contained in $\Rset(0)$. We assume:
+
+\medskip
+\noindent\textbf{C1 (uniform path safety).} $B_F(\xt_0)>0$ implies that for every admissible $d(\cdot)$, the lag trajectory from $\x_0$ satisfies $\x(t)\notin\Cset$ for all $t\in[0,\tau]$. (From the bound: $d_F$ along the trajectory stays above $d_F(\xt_0)-\delta(\tau)>\epsilon_0>0$, so separation from $\Cset$ persists over the whole window, for every disturbance, not only at the endpoint.)
+
+\medskip
+\noindent\textbf{C2 (terminal recoverability, all endpoints).} $B_D(\xt_0)>0$ implies $\mathcal{L}(\x_0,\tau)\subseteq\Rset(0)$: \emph{every} state reachable at the end of the lag lies in $\Rset(0)$. (From the bound: every endpoint $\x(\tau)$ satisfies $d_\Delta(\tilde{\x}(\tau),\Rigel)\le d_\Delta(\xt_0,\Rigel)+\delta(\tau)<d_{max}(\tau)$, placing it in the subset certified inside $\Rset(0)$.) The earlier form of C2, which gave a recovery controller from the committed state $\x_0$ itself, did not suffice: recoverability of $\x_0$ plus non-collapse does not imply recoverability of $\x(\tau)$, and is replaced by the form above.
+\section{Soundness}
+\textbf{Theorem 2.} Under C1--C2, $\Scert(\tau)\subseteq\Rrob(\tau)$.
+
+\medskip
+\noindent\textit{Proof.} Let $\x_0\in\Scert(\tau)$. By C1, every lag trajectory from $\x_0$ avoids $\Cset$ on $[0,\tau]$: condition (i) of $\Rrob(\tau)$. Solutions exist: condition (ii). By C2, $\mathcal{L}(\x_0,\tau)\subseteq\Rset(0)$: condition (iii). Hence $\x_0\in\Rrob(\tau)$. $\square$
+
+\medskip
+\noindent\textbf{Corollary.} The executable gate issues $\mathrm{ALLOW}_{impl}(u;\x,\tau)$ only for $\x\in\Scert(\tau)$, and $\mathrm{ALLOW}_{ideal}(u;\x,\tau)$ requires $\x\in\Rrob(\tau)$; by Theorem 2,
+\[
+\mathrm{ALLOW}_{impl}(u;\x,\tau)\Rightarrow \mathrm{ALLOW}_{ideal}(u;\x,\tau).
+\]
+\section{Approximation Error}
+The approximation error is the set
+\[
+\mathcal{E}(\tau)=\Rrob(\tau)\setminus\Scert(\tau),
+\]
+exactly the false-negative set: states that are genuinely robustly recoverable but are denied by the conservative implementation. No metric or boundary-distance estimate for $\mathcal{E}(\tau)$ is supplied or claimed; membership in $\mathcal{E}(\tau)$ is a set-theoretic fact, not a statement that the state lies near the boundary of $\Rrob(\tau)$.
+\section{Conclusion}
+The executable commit-time gate is a principled approximation of a formal viability condition: under one shared lag model the viability kernel is the robust recoverable region itself, and the gate's certified subset is proved sound against it. The gap between implementation and exact recoverability is conservative and is exactly the false-negative set.
+\end{document}
