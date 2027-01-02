@@ -1,0 +1,158 @@
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{cite}
+\title{\bf Boundary-Coherence Formalism: A Load-Capacity Theory of Entity Persistence}
+\author{[Authors anonymized for submission]}
+
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\FB}{F_B}
+\newcommand{\AB}{A_B}
+\newcommand{\Coh}{C}
+\newcommand{\Rec}{R}
+\newcommand{\Qcal}{\mathcal{Q}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+\begin{abstract}
+We introduce Boundary-Coherence Formalism (BC), a load-capacity theory of how bounded entities persist across transitions. A system becomes entity-like when it develops a boundary that preserves internal state continuity while regulating admissible transitions with its environment. We formalize four necessary conditions for boundary-coherence, derive the stability inequalities that govern them, characterize five failure modes, and connect the resulting admissibility conditions to the GCAT legitimacy invariant. BC is a governance and systems formalism; for physical and biological systems it is proposed as a structural analogy and a testable hypothesis, while within computational and governance systems it is stated as a formal condition.
+\end{abstract}
+
+\section{Introduction}
+The GCAT framework governs whether an autonomous system may act at commit time. It presupposes that the system is a coherent entity with a stable identity. Boundary-Coherence Formalism asks the prior question: what allows a system to remain itself across transitions at all?
+
+The answer proposed here is structural. A coherent entity requires a boundary that regulates exchange, a state that persists across that regulation, and a capacity to absorb admitted transitions without losing identity. Within the computational and governance systems in which it is defined, it is a formal condition with derivable stability thresholds and testable failure modes. Its bearing on physical and biological systems --- cell membranes, event horizons --- is proposed as a structural analogy and a testable hypothesis, not an established result.
+
+BC is the first layer below Admissible Existence in the AE stack and the parent of Consequence Horizon Formalism, Distributed Coherence, and Data Continuity.
+
+\section{System State and Boundary Variables}
+
+Let the system state be
+\[
+S(t) \in \mathbb{R}^n
+\]
+and let the environment state be $E(t) \in \mathbb{R}^k$. Define:
+\begin{itemize}
+\item $B(t) \subseteq \mathbb{R}^n \times \mathbb{R}^k$ --- the boundary: a measurable subset of the joint state space that separates interior states from environment states, regulating exchange between $S$ and $E$; $B(t) = \emptyset$ denotes boundary dissolution
+\item $\FB(t) \ge 0$ --- transition flux across the boundary, in units of the conserved quantity per unit time
+\item $\AB(t) > 0$ --- absorption capacity of the system, in the same flux units as $\FB$
+\item $\Coh(t) \in [0,1]$ --- coherence measure (identity preservation), dimensionless
+\item $\Rec(t) \in [0,1]$ --- recoverability measure, dimensionless
+\item $Q(t) \in \mathbb{R}^n$ --- conserved-state vector: the quantities the boundary exists to conserve (mass, energy, record content, as the system specifies)
+\item $\Qcal \subseteq \mathbb{R}^n$ --- a fixed nonempty invariant set of admissible conserved states
+\end{itemize}
+
+The thresholds $C_{\min}, R_{\min} \in (0, 1]$ are declared constants of the system, fixed when its boundary is specified; $\Coh(t)$ and $\Rec(t)$ are evaluated from the system's transition record over $[t_0, t_1]$ by its declared evaluation procedure. Symbol scoping: in this paper $C$ denotes coherence and $R$ recoverability, not the capacity functions $C_i(S)$ or the Rigel point of the GCAT papers; $Q(t)$ is the conserved-state vector (the unabsorbed-consequence queue of P10 is a distinct quantity, denoted $U(t)$ there).
+
+\section{Boundary-Coherence Conditions}
+
+A system is boundary-coherent at time $t$ if and only if four conditions hold simultaneously.
+
+\textbf{BC-1 (Interior Continuity).} The conserved state persists: $Q(t) \in \Qcal$ for all $t \in [t_0, t_1]$, where $\Qcal \ne \emptyset$ is the invariant set of Section II.
+
+\textbf{BC-2 (Boundary Distinction).} There exists $B(t)$ such that $B(t)$ partitions $S(t)$ from $E(t)$.
+
+\textbf{BC-3 (Admissible Exchange).} The flux is governed:
+\[
+\FB(t) = f(S(t), E(t), B(t))
+\]
+where $f$ is measurable and $B(t)$ admits only a defined subset of transitions.
+
+\textbf{BC-4 (Recoverable Coherence).}
+\[
+\Coh(t) \ge C_{\min}, \qquad \Rec(t) \ge R_{\min}.
+\]
+
+\section{Stability Conditions}
+
+\textbf{Definition (Stability).} A boundary-coherent system is \emph{stable} on $[t_0, t_1]$ if it remains boundary-coherent at every $t \in [t_0, t_1]$: its interior persists (BC-1), its boundary continues to separate it from the environment (BC-2), and the exchange, coherence, and recoverability conditions (BC-3, BC-4) hold throughout. Stability is thus persistence of the entity's identity-bearing conditions over the interval, defined independently of any margin.
+
+\textbf{Theorem 1 (Boundary Stability).} Suppose BC-1 and BC-2 hold on $[t_0, t_1]$, and suppose the three margin components
+\[
+1 - \frac{\FB(t)}{\AB(t)}, \qquad \Coh(t) - C_{\min}, \qquad \Rec(t) - R_{\min}
+\]
+are absolutely continuous on $[t_0, t_1]$ and satisfy the barrier condition: for some $\kappa > 0$,
+\[
+\dot m_{BC}(t) \ge -\kappa\, m_{BC}(t) \quad \text{for almost every } t \in [t_0, t_1],
+\]
+where $m_{BC}$ is the normalized margin
+\[
+m_{BC}(t) = \min\!\left(1-\frac{\FB(t)}{\AB(t)},\; \Coh(t)-C_{\min},\; \Rec(t)-R_{\min}\right),
+\]
+all of whose components are dimensionless (the flux component is normalized by $\AB(t) > 0$). If $m_{BC}(t_0) \ge 0$, then $m_{BC}(t) \ge 0$ for all $t \in [t_0, t_1]$, and the system is stable on $[t_0, t_1]$.
+
+\textit{Proof.} $m_{BC}$, a minimum of finitely many absolutely continuous functions, is absolutely continuous; at almost every $t$ it is differentiable and its derivative equals the derivative of some component active at $t$ (a component attaining the minimum; ties among active components are immaterial, since the equality holds for at least one active component at almost every $t$). The barrier condition is a hypothesis on the system dynamics; a sufficient componentwise form is that every component $c_i$ satisfy $\dot c_i(t) \ge -\kappa\, m_{BC}(t)$ at almost every $t$ at which $i$ is active. By the comparison lemma for absolutely continuous functions, $m_{BC}(t) \ge m_{BC}(t_0)\, e^{-\kappa (t - t_0)} \ge 0$ on $[t_0, t_1]$. Nonnegativity of the three components is exactly $\FB(t) \le \AB(t)$, $\Coh(t) \ge C_{\min}$, and $\Rec(t) \ge R_{\min}$; with BC-1 and BC-2 assumed, the system remains boundary-coherent throughout, hence stable. Violation of any component drives $m_{BC}$ below zero, exiting the stable region. \hfill $\blacksquare$
+
+\section{Load-Capacity Form}
+
+The boundary stability conditions admit a vector load-capacity representation. Define the load and capacity vectors
+\[
+\boldsymbol{\ell}_{BC}(u, S) = \bigl(\FB(t),\; C_{\min},\; R_{\min}\bigr), \qquad
+\mathbf{c}_{BC}(S) = \bigl(\AB(t),\; \Coh(t),\; \Rec(t)\bigr),
+\]
+where $\FB(t)$ is the transition flux induced by action $u$ on state $S$. Boundary admissibility is the componentwise inequality
+\[
+\boldsymbol{\ell}_{BC}(u, S) \le \mathbf{c}_{BC}(S),
+\]
+which is exactly $m_{BC}(t) \ge 0$ for the normalized margin of Section IV. Given BC-1 and BC-2, this vector inequality is equivalent to the joint admissibility condition of BC-3 and BC-4. The scalar inequality $\FB(t) \le \AB(t)$ is only its first component: it does not represent BC-4, and a system can satisfy it while failing coherence or recoverability. This places BC in the same algebraic family as the GCAT invariant
+\[
+a \le K g^\alpha c^\beta t^\gamma.
+\]
+Both are instances of the general admissibility form $L_i(u,S) \le C_i(S)$, with the inequality read componentwise for joint condition sets such as BC's.
+
+\section{Failure Modes}
+
+\begin{table}[h]
+\centering
+\caption{Boundary-Coherence Failure Modes}
+\begin{tabular}{lll}
+\hline
+Mode & Condition & Decision \\
+\hline
+Boundary overload & $\FB > \AB$ & DENY \\
+Coherence collapse & $\Coh < C_{\min}$ & DENY \\
+Recoverability failure & $\Rec < R_{\min}$ & DENY \\
+Boundary collapse & $B(t) = \emptyset$ & FAIL\_CLOSED \\
+Unobservable state & $\FB$ or $\Coh$ null & FAIL\_CLOSED \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Connection to GCAT}
+
+In GCAT, the legitimacy capacity $\Lam(\x)$ sets the maximum admissible autonomous capability. BC extends this: not only must autonomous capability respect legitimacy capacity, but the boundary through which that capability acts must also preserve coherence and recoverability. A system may satisfy the GCAT invariant while failing BC-4 if admitted transitions degrade coherence below $C_{\min}$.
+
+The joint admissibility condition is
+\[
+a \le \Lam(\x) \quad \text{and} \quad \FB \le \AB \quad \text{and} \quad \Coh \ge C_{\min} \quad \text{and} \quad \Rec \ge R_{\min}.
+\]
+
+\section{Illustrative Regimes}
+
+\begin{table}[h]
+\centering
+\caption{Boundary-Coherence Regimes}
+\begin{tabular}{lccccl}
+\hline
+System & $\FB/\AB$ & $\Coh$ & $\Rec$ & $m_{BC}$ & Outcome \\
+\hline
+Cell & 0.30 & 0.95 & 0.90 & $+$ & ALLOW \\
+Overloaded node & 1.20 & 0.85 & 0.70 & $-$ & DENY \\
+Trust-collapsed AI & 0.40 & 0.30 & 0.60 & $-$ & DENY \\
+Boundary-dissolved & --- & 0.80 & 0.75 & null & FAIL\_CLOSED \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+
+Boundary-Coherence Formalism characterizes the structural conditions under which a system remains a coherent entity across transitions. Its core object is the margin $m_{BC} \ge 0$, which generalizes the GCAT admissibility margin to the entity level. The consequence horizon, distributed coherence, and data continuity layers each extend BC to specific aspects of multi-transition, multi-entity, and multi-record systems.
+
+\end{document}

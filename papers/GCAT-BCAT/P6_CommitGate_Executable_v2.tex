@@ -1,0 +1,84 @@
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx,listings,booktabs}
+\usepackage{cite}
+\title{\bf Executable Commit-Time Governance: A Reference Implementation of Admissibility at the Point of Action}
+\author{[Authors anonymized for submission]}
+
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\xt}{\tilde{\mathbf{x}}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Rset}{\mathcal{R}}
+\newcommand{\Rrob}{\mathcal{R}_{rob}}
+\newcommand{\Cset}{\mathcal{C}}
+\newcommand{\Scert}{\mathcal{S}_{cert}}
+\newcommand{\Phiop}{\Phi}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\Ri}{R_i}
+\newcommand{\Rigel}{\mathbf{R}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+\begin{abstract}
+We present a minimal executable reference implementation of the commit-time gate. The system evaluates a deterministic post-commit state against a conservative certified subset of the robust recoverable region. Three benchmark scenarios are summarized in which the gate denies the transition that violates the certified safety conditions, and a recovery step follows each denial. No implementation code, parameter values, or per-action traces are included in this paper: the scenario table of Section~IV is an illustrative summary of the recorded runs, not a reproducible artifact, and no line-count or run-time claim is made for it.
+\end{abstract}
+\section{Implementation Structure}
+The implementation consists of four components: the GCAT state $\x\in[0,1]^4$, the commit operator $\Phiop(\x,u)$, the certified test for $\Scert(\tau)$, and the ALLOW/DENY gate.
+\section{Certified Test}
+A proposed action produces
+\[
+\x_{next}=\Phiop(\x,u).
+\]
+The implementation evaluates whether $\x_{next}\in\Scert(\tau)$, where
+\[
+\Scert(\tau)=\{\x:\|\x\|_1\ge s_{min},\ B_F(\xt)>0\ \wedge\ B_D(\xt)>0\}.
+\]
+Here $s_{min}>0$ is a fixed norm floor: the two distances below are defined only away from the origin, so a state below the floor is never certified. The two margin functions are
+\[
+B_F(\xt)=d_F(\xt)-\epsilon_{crit}(\tau),\qquad
+B_D(\xt)=d_{max}(\tau)-d_\Delta(\xt,\Rigel).
+\]
+The thresholds are not free parameters (P7). Let $\delta(\tau)$ be a bound, in the normalized geometry, on the displacement of the state over the lag window under the uncontrolled lag dynamics, obtained from a Lipschitz constant of the lag dynamics and the disturbance bound. Then $\epsilon_{crit}(\tau)=\epsilon_0+\delta(\tau)$ for a fixed separation $\epsilon_0>0$, and $d_{max}(\tau)$ is chosen so that $\{y: d_\Delta(\tilde{y},\Rigel)\le d_{max}(\tau)-\delta(\tau)\}$ is contained in $\Rset(0)$, the zero-lag recoverable set of P3. Under conditions C1--C2 of P7 --- uniform path safety over the whole lag window, and recoverability of every lag-reachable endpoint --- the certified subset is sound: $\Scert(\tau)\subseteq\Rrob(\tau)$ (P7, Theorem~2), with $\Rrob(\tau)$ as defined in P3: every lag trajectory avoids the collapse set $\Cset$ on $[0,\tau]$, the lag-reachable set $\mathcal{L}(\x_0,\tau)$ is nonempty, and $\mathcal{L}(\x_0,\tau)\subseteq\Rset(0)$.
+\section{Recovery Step}
+When a commit is denied, the implementation applies a simple recovery move based on the normalized error
+\[
+e=\xt-\Rigel.
+\]
+The normalized recovery input is
+\[
+\tilde u_{rec}=-K_{rec}e,
+\]
+with gain bounded by $0<K_{rec}\le 1$. The exact unnormalized recovery map on $\x$ is
+\[
+\x\ \leftarrow\ \Phiop_{rec}(\x,\tilde u_{rec})=(1-K_{rec})\,\x+K_{rec}\,\|\x\|_1\,\Rigel,
+\]
+which preserves $\|\x\|_1$ and sends the normalized state exactly to $(1-K_{rec})\xt+K_{rec}\Rigel$, a convex combination of $\xt$ and $\Rigel$.
+
+\medskip
+\noindent\textit{Recovery criterion.} A recovery step succeeds if and only if the state it produces lies in $\Scert(\tau)$: the norm floor is met and both margins are strictly positive. The criterion is checkable from the resulting state alone.
+
+\medskip
+\noindent\textit{Scope of the move.} The move interpolates toward the Rigel point $\Rigel$; it establishes recovery, under the criterion above, only where that interpolation enters $\Scert(\tau)$. For the Drone scenario of P1 this fails: under P1's Drone parameters every admissible normalized state has autonomy share at most $0.0431$, hence $d_\Delta(\xt,\Rigel)\ge 0.239$ on the admissible set and the margin at $\Rigel$ itself is negative, so motion toward $\Rigel$ is not motion toward an admissible state. The Drone recovery entry of Table~1 is therefore withdrawn (Section~IV); a Drone recovery law must be directed at $\Scert(\tau)$, not at $\Rigel$.
+\section{Results}
+\begin{table}[h]
+\centering
+\caption{Gate Outcomes}
+\begin{tabular}{lcccc}
+\toprule
+Scenario & Actions & Allowed & Denied & Recovery \\
+\midrule
+Drone & 4 & 3 & 1 & --- \\
+Human & 9 & 8 & 1 & 1 of 1 \\
+Consensus & 11 & 10 & 1 & 1 of 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Each scenario contains exactly one denial, so each recovery figure rests on a single denied case and is reported as a count, not a rate. Recovery is in the sense of the criterion of Section~III. The Drone entry is withdrawn for the reason given there: the recorded run reported a recovery, but under the stated criterion the toward-$\Rigel$ move does not establish return to an admissible state for the Drone parameters. No code, parameter values ($\epsilon_{crit}$, $d_{max}$, $K_{rec}$, $\tau$), action vectors, or per-action traces accompany this paper, so the table cannot be replayed from the paper alone; it stands as an illustrative summary of the recorded runs.
+No allowed transition produces a post-commit state outside the certified subset used by the implementation.
+\section{Conclusion}
+The executable gate demonstrates that commit-time governance is not merely conceptual. A small deterministic gate procedure suffices to enforce a conservative version of the commit rule.
+\end{document}

@@ -1,0 +1,143 @@
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{cite}
+\title{\bf Distributed Coherence: Global Admissibility Across Coupled Changing Systems}
+\author{[Authors anonymized for submission]}
+
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\Cohi}{\mathrm{Coh}_i}
+\newcommand{\Reci}{\mathrm{Rec}_i}
+\newcommand{\Cg}{C_{\text{global}}}
+\newcommand{\Rg}{R_{\text{global}}}
+\newcommand{\Tauij}{\tau_{ij}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+\begin{abstract}
+We introduce Distributed Coherence (DC), a formalism for multi-entity admissibility. A node may pass its local admissibility check while the distributed system fails globally. We formalize this gap by distinguishing local coherence from global coherence, derive the distributed admissibility conditions that must hold jointly, identify seven distributed failure modes, and connect DC to the GCAT trust kernel and the Data Continuity receipt chain. The central result is that local validity is necessary but not sufficient for distributed admissibility.
+\end{abstract}
+
+\section{Introduction}
+Boundary-Coherence Formalism (P9) characterizes entity-level persistence. Consequence Horizon Formalism (P10) characterizes what happens when a single entity's transition crosses the irreversibility boundary.
+
+Distributed Coherence asks a different question: when multiple boundary-coherent entities are coupled and each is changing, do they remain coherent with one another? A repository can pass its own tests while an ecosystem breaks. A node can preserve its internal state while a network loses consensus. An AI agent can satisfy the GCAT invariant locally while a multi-agent system drifts into a collectively inadmissible configuration.
+
+DC formalizes the relational layer that local admissibility checks miss.
+
+\section{Distributed State Variables}
+
+Let $N$ be a set of nodes $\{1, \ldots, n\}$. For each node $i$:
+\begin{itemize}
+\item $S_i(t)$ --- state of node $i$
+\item $B_i(t)$ --- boundary condition of node $i$
+\item $\Cohi(t) \in [0,1]$ --- local coherence of node $i$
+\item $\Reci(t) \in [0,1]$ --- recoverability of node $i$
+\item $\Tauij(t) \ge 0$ --- lag between nodes $i$ and $j$; a transition arriving with $\Tauij > \tau_{\text{valid}}$, where $\tau_{\text{valid}}$ is the system's maximum admissible lag, is stale on arrival
+\item $A_{ij}(t)$ --- authority relation between nodes $i$ and $j$: the shared transition classes over which node $i$ recognizes node $j$'s authority
+\end{itemize}
+The authority relations are \emph{mutually reconcilable} if no shared transition class is assigned, by $A_{ij}$ and $A_{ji}$ together, exclusive authority to two different nodes. Shared-transition bindings \emph{agree} if, for every shared transition, every node's receipt chain binds the same receipt --- the same transition identity and receipt hash, in the sense of P12. Global coherence and global recoverability are defined on the joint state by
+\[
+C_{\text{global}}(t) = \begin{cases} \min_i \Cohi(t) & \text{if the } A_{ij} \text{ are mutually reconcilable and shared bindings agree,} \\ 0 & \text{otherwise,} \end{cases}
+\]
+\[
+R_{\text{global}}(t) = \begin{cases} \min_i \Reci(t) & \text{if a consistent post-transition state is constructible from the nodes' records,} \\ 0 & \text{otherwise.} \end{cases}
+\]
+The thresholds $C_{\min}$, $C_{\text{global,min}}$, and $R_{\text{global,min}}$ are system parameters in $(0,1)$, with $C_{\min} < 1$.
+
+\section{Distributed Admissibility Conditions}
+
+\textbf{Definition 1 (Distributed Coherence).} A distributed transition is admissible if and only if:
+\begin{align}
+\Cohi(t) &\ge C_{\min} \quad \forall i \in N \label{eq:local}\\
+C_{\text{global}}(t) &\ge C_{\text{global,min}} \label{eq:global}\\
+R_{\text{global}}(t) &\ge R_{\text{global,min}} \label{eq:recovery}\\
+\text{DaCo}_{\text{integrity}} &= \text{true} \label{eq:daco}
+\end{align}
+
+Condition \eqref{eq:local} is local coherence. Condition \eqref{eq:global} is global coherence. Neither implies the other: Theorem 1 gives a state satisfying \eqref{eq:local} but not \eqref{eq:global}, and Example 1 below gives a state satisfying \eqref{eq:global} but not \eqref{eq:local}. That local coherence is \emph{necessary} holds by this definition --- condition \eqref{eq:local} is one of its conjuncts --- and is not a derived fact; that it is not \emph{sufficient} is the content of Theorem 1.
+
+\textbf{Theorem 1 (Local-Global Gap).} There exist states satisfying \eqref{eq:local} that violate \eqref{eq:global}.
+
+\textit{Proof.} Let $n=2$. Set $\mathrm{Coh}_1 = \mathrm{Coh}_2 = C_{\min} + \epsilon$ with $\epsilon = (1 - C_{\min})/2 > 0$, so both values lie in $[0,1]$ and satisfy \eqref{eq:local}. Let $A_{12}$ and $A_{21}$ assign incompatible authority relations over a shared transition class, so the relations are not mutually reconcilable. By the definition of $C_{\text{global}}$ in Section II, $C_{\text{global}} = 0 < C_{\text{global,min}}$, violating \eqref{eq:global}. \hfill $\blacksquare$
+
+\textbf{Example 1 (Global without local).} The thresholds are independent parameters; suppose $C_{\text{global,min}} < C_{\min}$. Let $n=2$ with mutually reconcilable authority relations and agreeing shared bindings, $\mathrm{Coh}_1 = (C_{\text{global,min}} + C_{\min})/2$, and $\mathrm{Coh}_2 = 1$. Then $C_{\text{global}} = \min_i \Cohi = \mathrm{Coh}_1 \ge C_{\text{global,min}}$, so \eqref{eq:global} holds, while node $1$ violates \eqref{eq:local}. Hence \eqref{eq:global} does not imply \eqref{eq:local} either.
+
+\textbf{Remark (aggregation).} The implication in Theorem 1 is a property of the gated aggregation of Section II. An ungated pure minimum, $C_{\text{global}} = \min_i \Cohi$ regardless of authority, does not have it: under a pure minimum the proof's state has $C_{\text{global}} = C_{\min} + \epsilon$ and no local-global gap of this form arises. The gap result holds for aggregations that send irreconcilable authority, or disagreeing shared bindings, below $C_{\text{global,min}}$; the gated minimum is the form used here and in the unified gate (P13).
+
+\section{Distributed Failure Modes}
+
+\begin{table}[h]
+\centering
+\caption{Distributed Coherence Failure Modes}
+\begin{tabular}{ll}
+\hline
+Mode & Characterization \\
+\hline
+Local pass / global fail & \eqref{eq:local} holds $\forall i$; \eqref{eq:global} fails \\
+Split-brain coherence & $\Cohi \ge C_{\min}$ for two incompatible partitions \\
+Authority drift & $A_{ij}$ changes faster than reconciliation \\
+Receipt divergence & Nodes preserve incompatible transition histories \\
+Lag-induced invalidity & $\Tauij > \tau_{\text{valid}}$; transition stale on arrival \\
+Quarantine divergence & Node $i$ quarantines; node $j$ admits same transition \\
+Reconciliation failure & No consistent post-transition state constructible \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Load-Capacity Form}
+
+Let $S'(u)$ be the post-transition joint state produced by transition $u$ from $S$, and let $\pi_{\mathrm{sh}}(S_i)$ be the projection of node $i$'s state onto the components the nodes are meant to share: nodes with different roles are expected to differ outside the shared projection, and that difference is not divergence. Define the distributed divergence load
+\[
+L_{DC}(u, S) = \max_{i,j} d\bigl(\pi_{\mathrm{sh}}(S_i'), \pi_{\mathrm{sh}}(S_j')\bigr) + \|\Delta A\|,
+\]
+where $d$ is a metric on shared projections normalized to $[0,1]$, $\Delta A$ is the change in the authority relations over the transition, and $\|\Delta A\| \in [0,1]$ is its normalized magnitude. Both terms are in normalized coherence units, and the load is evaluated at the post-transition state $S'(u)$, which is its dependence on $u$.
+
+The scalar inequality $L_{DC}(u, S) \le C_{DC}(S)$ is \emph{not} the DC admissibility condition and is not claimed as one: at identical node states with zero authority drift the load is zero, which passes any nonnegative capacity even when global recovery fails. The load is a divergence diagnostic only. The load-capacity form of Definition 1 carries one entry per condition. With capacity vector $C_{DC} = (C_{\min},\, C_{\text{global,min}},\, R_{\text{global,min}},\, \mathrm{true})$, the residual vector at $S'(u)$ is
+\[
+\mathbf{m}_{DC}(u, S) = \bigl(\min_i (\Cohi - C_{\min}),\; C_{\text{global}} - C_{\text{global,min}},\; R_{\text{global}} - R_{\text{global,min}},\; \iota_{\text{DaCo}}\bigr),
+\]
+where $\iota_{\text{DaCo}} = +1$ if $\text{DaCo}_{\text{integrity}} = \text{true}$ and $-1$ otherwise. A distributed transition is admissible if and only if $\mathbf{m}_{DC}(u, S) \ge 0$ componentwise. This is Definition 1 restated --- each entry is one of its four conditions --- so the equivalence holds by construction, entry by entry.
+
+\section{Connection to GCAT Trust Kernel}
+
+Paper P4 (The Trust Kernel) composes local GCAT checks --- each node evaluates its local margin $m(\mathbf{x}_i) = \Lambda(\mathbf{x}_i) - a_i \ge 0$ before executing --- with signed attestations exchanged between nodes, Byzantine-fault-tolerant consensus on the attested state stream, and a recovery layer carrying distributed recoverability scores. P4 contains no trust-propagation model and proves no propagation result; what it provides is agreement on committed state under local enforcement of admissibility. DC extends this: agreement on a committed state is not coherence of that state, and distributed admissibility also requires that the authority relations $A_{ij}$ remain reconcilable globally. A high-trust node that drifts into authority conflict with its peers produces a DC failure even if each node individually satisfies $a \le \Lam(\x)$.
+
+\section{Connection to Data Continuity}
+
+Condition \eqref{eq:daco} requires that the transition history be reconstructable across nodes. Data Continuity (P12) defines the receipt chain that operationalizes this condition. DC uses DaCo records to determine whether multiple systems still agree about shared state, authority, and consequence. Without intact receipt chains, the distributed system cannot detect or repair reconciliation failures.
+
+\section{Illustrative Regimes}
+
+Decisions follow one precedence rule, shared with the unified gate (P13): (i) a conflict discovered after the transition has committed is answered QUARANTINE; (ii) a condition that cannot be verified from the available records --- a missing global observation, a broken receipt chain --- is answered FAIL\_CLOSED; (iii) a condition known to fail before commit is answered DENY; (iv) only if all four conditions of Definition 1 are verified to hold is the decision ALLOW. In particular, local pass / global fail is DENY here and in P13. The table is evaluable from Section II: the $\min_i \Cohi$ column reports the smallest local coherence, and $C_{\text{global}}$ and $R_{\text{global}}$ are computed by their gated-minimum definitions. Thresholds for all rows: $C_{\min} = C_{\text{global,min}} = 0.6$ and $R_{\text{global,min}} = 0.5$.
+
+\begin{table}[h]
+\centering
+\caption{Distributed Coherence Scenarios}
+\begin{tabular}{lccccl}
+\hline
+Scenario & $\min_i \Cohi$ & $C_{\text{global}}$ & $R_{\text{global}}$ & DaCo & Decision \\
+\hline
+Healthy cluster & 0.85 & 0.85 & 0.80 & OK & ALLOW \\
+Local pass / global fail & 0.65 & 0 & 0.80 & OK & DENY \\
+Split-brain & 0.80 & 0 & 0 & conflict & QUARANTINE \\
+Receipt divergence & 0.75 & 0 & 0 & broken & FAIL\_CLOSED \\
+Missing global observation & 0.85 & --- & --- & OK & FAIL\_CLOSED \\
+\hline
+\end{tabular}
+\end{table}
+
+In the second row $C_{\text{global}} = 0$ by the gated definition, the authority relations being irreconcilable; in the third, the partitions are mutually irreconcilable and no consistent joint post-transition state is constructible, so $R_{\text{global}} = 0$ as well; in the fourth, disagreeing shared bindings give $C_{\text{global}} = 0$ and no consistent joint state is constructible from the records as they stand. In the last row the global quantities cannot be computed from the records available, and rule (ii) applies.
+
+\section{Conclusion}
+
+Distributed Coherence formalizes the gap between local and global admissibility. A node satisfying the GCAT invariant and the BC stability conditions is not sufficient for distributed admissibility. Global coherence, global recoverability, and Data Continuity integrity must also hold. Consensus is not coherence: a distributed system may agree on an incoherent state.
+
+\end{document}

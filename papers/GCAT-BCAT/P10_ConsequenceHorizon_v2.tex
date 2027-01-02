@@ -1,0 +1,141 @@
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{cite}
+\title{\bf Consequence Horizon Formalism: Admissibility at the Irreversibility Boundary}
+\author{[Authors anonymized for submission]}
+
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\Phiop}{\Phi}
+\newcommand{\Cf}{\mathcal{C}_f}
+\newcommand{\Rec}{R}
+\newcommand{\Obs}{O}
+\newcommand{\Abs}{A}
+\newcommand{\Koh}{K}
+\newcommand{\Hor}{\mathcal{H}}
+\newcommand{\Rrob}{\mathcal{R}_{\mathrm{rob}}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+\begin{abstract}
+We formalize the consequence horizon as the boundary at which a transition crosses from reversible possibility into binding consequence. Before the horizon, the system may inspect, deny, or contain the transition. At and beyond the horizon, the system must absorb, propagate, or suffer the effects. We derive four admissibility conditions that must hold at the horizon, characterize overload failure, connect entropy to transition-recording cost, and show that the commit gate of GCAT operationalizes the recoverability condition of consequence-horizon admissibility. The formalism is intentionally narrow: it governs the horizon crossing, not the full trajectory.
+\end{abstract}
+
+\section{Introduction}
+Commit-time governance (P0) enforces recoverability at the point of action. Boundary-Coherence Formalism (P9) characterizes the structural conditions for entity persistence. Consequence Horizon Formalism asks what happens at the exact moment a transition becomes binding.
+
+The consequence horizon is not a spatial boundary. It is a temporal and causal boundary: the last point at which the system retains full control over whether a transition binds into reality. After the horizon, reversal requires additional consequence. The commit boundary in GCAT is one instance. Event horizons in physics are analogous to the consequence horizon; financial settlement, legal finality, and biological points of no return are further analogies.
+
+\section{State and Consequence Variables}
+
+Let $S$ be the current system state and $u$ a proposed transition. Define:
+\begin{itemize}
+\item $\Phiop(S, u)$ --- post-transition state
+\item $\Hor$ --- consequence horizon: the commit event of $u$, the point at which the transition is applied to $S$ and its consequence field becomes binding
+\item $\Cf(S,u,\tau)$ --- consequence field induced by $u$ over horizon $\tau$
+\item $\Rec(S,\Cf)$ --- recoverability after absorbing $\Cf$
+\item $\Obs(S,\Cf)$ --- observability of the consequence field
+\item $\Abs(S,\Cf)$ --- absorption capacity
+\item $\Koh(S,\Cf)$ --- coherence retained after consequence propagation
+\end{itemize}
+
+Symbol scoping: $\Hor$ is the horizon, and $H$ appears only in $\Delta H$ (Section VI); the consequence field $\Cf$ is distinct from the collapse set $\mathcal{C}$ of P0--P8; $\Koh$ is retained coherence, not the GCAT scale constant $K$; the unabsorbed-consequence queue of Section V is $U(t)$, not P9's conserved-state vector $Q(t)$.
+
+\section{Consequence Horizon Admissibility}
+
+\textbf{Definition 1.} A transition $u$ is admissible at consequence horizon $\Hor$ if and only if:
+\begin{align}
+\Rec(S,\Cf) &\ge R_{\min} \label{eq:rec}\\
+\Obs(S,\Cf) &\ge O_{\min} \label{eq:obs}\\
+\Abs(S,\Cf) &\ge A_{\min} \label{eq:abs}\\
+\Koh(S,\Cf) &\ge K_{\min} \label{eq:koh}
+\end{align}
+
+The horizon $\Hor$ is located at the commit event of $u$: let $t_\Hor$ be the time at which $u$ is applied. The four conditions are evaluated on the proposal $(S, u)$ before $t_\Hor$; a transition whose evaluation is incomplete or indeterminate at $t_\Hor$ is treated as failing; a transition already past $t_\Hor$ whose conditions are found violated is contained rather than denied. If any condition fails, the decision is:
+\[
+\text{DENY before } \Hor, \quad \text{FAIL\_CLOSED at } \Hor, \quad \text{QUARANTINE after } \Hor.
+\]
+
+\section{Load-Capacity Form}
+
+Define the consequence load
+\[
+L_{CHF}(u, S) = \|\Cf(S, u, \tau)\|
+\]
+and the consequence absorption capacity $C_{CHF}(S, u) = \Abs(S, \Cf)$, which depends on $u$ through the consequence field it induces. The load-capacity condition is
+\[
+L_{CHF}(u, S) \le C_{CHF}(S, u).
+\]
+This is a distinct condition from \eqref{eq:abs}, and neither implies the other: \eqref{eq:abs} is a capacity floor, $\Abs(S,\Cf) \ge A_{\min}$, while the load condition compares the induced load against the capacity itself. With $A_{\min} = 1$, capacity $\Abs = 2$, and load $L_{CHF} = 3$, the floor passes and the load condition fails. Admissibility therefore requires both, and the full admissibility condition is the conjunction of \eqref{eq:rec}--\eqref{eq:koh} with the load condition --- equivalently, the componentwise vector inequality
+\[
+\bigl(R_{\min},\, O_{\min},\, A_{\min},\, K_{\min},\, L_{CHF}(u,S)\bigr) \;\le\; \bigl(\Rec(S,\Cf),\, \Obs(S,\Cf),\, \Abs(S,\Cf),\, \Koh(S,\Cf),\, C_{CHF}(S,u)\bigr).
+\]
+This is the CHF instance of the general load-capacity form.
+
+\section{Overload and Stability}
+
+\textbf{Theorem 1 (Horizon Overload).} Let $U_k$ be the total unabsorbed consequence after transition step $k$, evolving by
+\[
+U_{k+1} = \max\bigl(0,\; U_k + L_k - C_k\bigr),
+\]
+where $L_k$ and $C_k$ are the load and capacity at step $k$. If the overload persists with margin --- $L_k - C_k \ge \varepsilon > 0$ for all $k$ --- then $U_k \ge U_0 + k\varepsilon$: unabsorbed consequence grows without bound, and the system enters a destabilizing regime.
+
+\textit{Proof.} $U_{k+1} \ge U_k + L_k - C_k$, since $\max(0, x) \ge x$; induction gives $U_k \ge U_0 + \sum_{j<k} (L_j - C_j) \ge U_0 + k\varepsilon$. \hfill $\blacksquare$
+
+Persistence of the excess is essential and is a separate hypothesis from a single overload: a finite pulse of excess load raises $U_k$ by at most the pulse's total excess, and $U_k$ drains back once $L_k \le C_k$ resumes.
+
+\section{Entropy as Transition-Recording Cost}
+
+A transition is recorded when a record is written to a persistent record surface that distinguishes its pre-state from its post-state. Recording in this sense is a defined operation of the formalism, and its cost is asserted as a principle of the formalism, not derived:
+
+\textbf{Principle (modeling postulate; physics analogy).} \emph{Entropy is the cost reality pays to remember that a transition happened.}
+
+For a recorded transition, $I_{\text{record}}(u) > 0$ by construction: a record that distinguishes pre- from post-state encodes at least that distinction, where $I_{\text{record}}(u)$ is the information required to distinguish pre- from post-state. Entropy proper requires a named functional. Let $H$ be the Shannon entropy of the distribution over states. A known one-to-one transition preserves $H$ and forces no entropy increase; $\Delta H > 0$ holds when the transition is uncertain ex ante or many-to-one, or when recording overwrites prior record content. Three quantities must not be conflated: storage cost (the record written, $I_{\text{record}}$), uncertainty (Shannon entropy of the outcome distribution), and dissipation (thermodynamic cost; its conversion from record cost, e.g.\ via Landauer's bound, is a physics analogy, not a result of this formalism). The implication $S_{t+1} \ne S_t \Rightarrow \Delta H > 0$ does not hold without these premises and is not asserted.
+
+This connects CHF to Data Continuity (P12): the records required for recoverability are exactly the recorded residue of committed transitions.
+
+\section{The Inference Window}
+
+After a transition commits, the set of reachable downstream states is the inference window:
+\[
+IW_\tau(S, u) = \{S' : S' \text{ reachable from } \Phiop(S,u) \text{ within } \tau\}.
+\]
+Weak admissibility checks only $\Phiop(S,u) \in \A$. Strong admissibility requires
+\[
+IW_\tau(S,u) \subseteq \A_{\text{total}}.
+\]
+A transition may appear admissible immediately while opening an inadmissible consequence window.
+
+\section{Connection to GCAT Commit Gate}
+
+The GCAT commit gate (P0) checks whether the post-commit state remains in $\Rrob(\tau)$. This realizes the recoverability condition \eqref{eq:rec} of CHF: the robust recoverable region $\Rrob(\tau)$ is the set of states from which recovery remains possible under total lag $\tau$, which corresponds directly to $\Rec(S,\Cf) \ge R_{\min}$ evaluated over the consequence field induced by $u$. The gate does not by itself evaluate the observability, absorption, or coherence-retention conditions \eqref{eq:obs}--\eqref{eq:koh}; realizing those requires their own tests.
+
+\section{Illustrative Regimes}
+
+\begin{table}[h]
+\centering
+\caption{Consequence Horizon Scenarios}
+\begin{tabular}{lccccl}
+\hline
+Scenario & $L/C$ & $\Rec$ & $\Obs$ & $\Koh$ & Decision \\
+\hline
+Normal commit & 0.40 & 0.85 & 0.90 & 0.88 & ALLOW \\
+Overloaded exec & 1.30 & 0.30 & 0.70 & 0.60 & FAIL\_CLOSED \\
+Unobservable & 0.50 & 0.80 & 0.05 & 0.85 & FAIL\_CLOSED \\
+Post-horizon & --- & 0.20 & 0.40 & 0.55 & QUARANTINE \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+
+Consequence Horizon Formalism identifies the last controllable surface before a transition binds into reality. Its four admissibility conditions --- recoverability, observability, absorption, and coherence retention --- must hold jointly at the horizon. The GCAT commit gate operationalizes the recoverability condition for AI execution systems. Recording cost, in the sense of Section VI, is the substrate on which Data Continuity operates.
+
+\end{document}

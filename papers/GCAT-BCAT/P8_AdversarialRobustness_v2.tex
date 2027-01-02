@@ -1,0 +1,87 @@
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx,booktabs}
+\usepackage{cite}
+\title{\bf Adversarial Commit-Time Governance: Robustness Under Attack, Deception, and Distribution Shift}
+\author{[Authors anonymized for submission]}
+
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\xt}{\tilde{\mathbf{x}}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Rset}{\mathcal{R}}
+\newcommand{\Rrob}{\mathcal{R}_{rob}}
+\newcommand{\Cset}{\mathcal{C}}
+\newcommand{\Scert}{\mathcal{S}_{cert}}
+\newcommand{\Phiop}{\Phi}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\Ri}{R_i}
+\newcommand{\Rigel}{\mathbf{R}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+\begin{abstract}
+We analyze the robustness of commit-time governance under adversarial conditions. Four attack classes are considered: state deception, lag misreporting (inflation and deflation), boundary surfing, and recovery disruption. Within a calibration envelope, the executable gate --- evaluated at a padded lag and tightened by a norm floor and by the worst-case normalization sensitivity --- preserves soundness with respect to a certified subset of the robust recoverable region. Outside that envelope, the intended behavior is fail-closed, but the gate observes only perturbed values and cannot detect its own envelope exit: undetected state spoofing beyond the envelope can be silently allowed. The residual risk is conservatism and slowdown within the envelope, and, outside it, the possibility of silent failure that only independent detection of envelope exit removes.
+\end{abstract}
+\section{Threat Model}
+The adversary may perturb observed state and lag:
+\begin{align}
+\hat{\x} &= \x+\delta_x,\qquad \|\delta_x\|\le \Delta_x,\\
+\hat\tau &= \tau+\delta_\tau.
+\end{align}
+Define the calibration envelope
+\[
+\mathcal{E}_{cal}=\left\{(\delta_x,\delta_\tau):\|\delta_x\|_1\le \Delta_x^{cal},\ -\Delta_\tau^-\le \delta_\tau\le \Delta_\tau^{cal}\right\}.
+\]
+Lag deflation ($\delta_\tau<0$, so $\hat\tau<\tau$) is inside the envelope: it is the safety-degrading direction of lag deception, since a smaller believed lag loosens the certified test (Section~II). The gate counters it by never evaluating at $\hat\tau$ but at the padded lag $\hat\tau+\Delta_\tau^-$, which is a trusted lower bound on the true lag within the envelope: $\hat\tau+\Delta_\tau^-\ge\tau$.
+\section{Attack Classes}
+State deception perturbs observed state. Lag misreporting makes the system believe the lag differs from its true value. The threshold functions satisfy the monotonicity the inflation claim requires: $\epsilon_{crit}$ is nondecreasing in $\tau$ (it is $\epsilon_0+\delta(\tau)$ in the sense of P6/P7, with the lag-displacement bound $\delta(\tau)$ nondecreasing in the window length) and $d_{max}$ is nonincreasing in $\tau$ (it is chosen so, under the tightening constraint of P6/P7). Hence both margins $B_F(\xt)=d_F(\xt)-\epsilon_{crit}(\tau)$ and $B_D(\xt)=d_{max}(\tau)-d_\Delta(\xt,\Rigel)$ are nonincreasing in $\tau$, and lag inflation ($\hat\tau>\tau$) only makes the test stricter:
+\[
+\Scert(\hat\tau)\subseteq \Scert(\tau)\qquad(\hat\tau\ge\tau).
+\]
+Lag deflation ($\hat\tau<\tau$) makes the test looser and is the dangerous direction; it is neutralized by the padded evaluation of Section~I, which restores the inclusion for the evaluated test because the gate certifies at $\hat\tau+\Delta_\tau^-\ge\tau$.
+Boundary surfing composes many individually allowed commits so that the state drifts toward the boundary of the certified subset. Recovery disruption applies disturbance during recovery.
+\section{Adversarial Soundness}
+Within the calibration envelope, the calibration bound applies to the post-state the gate evaluates: writing $\x_{next}=\Phiop(\x,u)$ and $\hat{\x}_{next}=\Phiop(\hat{\x},u)$,
+\[
+\|\hat{\x}_{next}-\x_{next}\|_1\le \Delta_x^{cal}.
+\]
+The gate is the tightened gate. Let $s_{min}>\Delta_x^{cal}$ be the norm floor of $\Scert$ (P6/P7), and let
+\[
+\eta=\frac{2}{s_{min}}\,\Delta_x^{cal}
+\]
+be the worst-case simplex perturbation bound: for $\|z\|_1,\|z'\|_1\ge s_{min}$, the normalization map satisfies $\|\tilde z-\tilde z'\|_1\le \frac{2}{s_{min}}\|z-z'\|_1$ (by the triangle inequality applied to $z/\|z\|_1-z'/\|z'\|_1$). Near the origin this sensitivity is unbounded, which is what the floor excludes. The gate issues ALLOW only if
+\begin{align}
+\|\hat{\x}_{next}\|_1 &\ge s_{min}+\Delta_x^{cal},\\
+B_F^{(\tau^\dagger)}(\tilde{\hat{\x}}_{next})>\eta,\qquad
+B_D^{(\tau^\dagger)}(\tilde{\hat{\x}}_{next}) &> \eta,
+\end{align}
+where $\tau^\dagger=\hat\tau+\Delta_\tau^-$ is the padded lag and the superscript records the lag at which the thresholds are evaluated.
+
+Define the expanded certified subset as the set of true post-states an observed ALLOW certifies:
+\[
+\Scert^+(\tau)=\{\x:\|\x\|_1\ge s_{min},\ B_F^{(\tau)}(\xt)>0\ \wedge\ B_D^{(\tau)}(\xt)>0\}=\Scert(\tau).
+\]
+The content of the soundness statement is that the tightened gate makes certification under observation coincide with direct certification:
+
+\medskip
+\noindent\textbf{Theorem.} Within $\mathcal{E}_{cal}$,
+\[
+\mathrm{ALLOW}(u;\hat{\x},\hat\tau)\Rightarrow \Phiop(\x,u)\in \Scert^+(\tau)\subseteq \Rrob(\tau).
+\]
+
+\medskip
+\noindent\textit{Proof.} Suppose ALLOW is issued. By the floor condition and the envelope bound, $\|\x_{next}\|_1\ge \|\hat{\x}_{next}\|_1-\Delta_x^{cal}\ge s_{min}$, so both post-states have norm at least $s_{min}$ and the perturbation bound gives $\|\xt_{next}-\tilde{\hat{\x}}_{next}\|_1\le\eta$. The distances $d_F$ and $d_\Delta(\cdot,\Rigel)$ are $1$-Lipschitz in their normalized argument, so $B_F^{(\tau^\dagger)}(\xt_{next})>\eta-\eta=0$ and $B_D^{(\tau^\dagger)}(\xt_{next})>0$. Since $\tau^\dagger\ge\tau$ and the thresholds are monotone ($\epsilon_{crit}$ nondecreasing, $d_{max}$ nonincreasing in the lag), $B_F^{(\tau)}(\xt_{next})\ge B_F^{(\tau^\dagger)}(\xt_{next})>0$ and $B_D^{(\tau)}(\xt_{next})\ge B_D^{(\tau^\dagger)}(\xt_{next})>0$. Hence $\x_{next}\in\Scert^+(\tau)=\Scert(\tau)$, and $\Scert(\tau)\subseteq\Rrob(\tau)$ by P7, Theorem~2, under conditions C1--C2, with $\Rrob(\tau)$ as defined in P3. $\square$
+
+\medskip
+\noindent Thus bounded perturbations do not invalidate the soundness relationship; their cost is the widened margin the gate requires --- the tightening $\eta$, the raised floor, and the padded lag.
+\section{Fail-Closed Behavior}
+When perturbations exceed the envelope, the gate is no longer guaranteed to classify correctly with respect to the modeled assumptions. Fail-closed behavior outside the envelope is not a property the gate can supply by itself: the gate sees only the observed values, so an out-of-envelope state can be indistinguishable from an in-envelope one. For example, a true post-state $(0.5,0.01,0.5,0.5)$ observed as $(0.5,0.5,0.5,0.5)$ is allowed, while the true minimum share is $0.0066$. Denial, safe mode, or external intervention outside the envelope therefore requires an independent detector of envelope exit --- authenticated sensing or attestation, for instance --- which is an assumption on the deployment, not a mechanism of the gate. Where such detection exists, the intended behavior is fail-closed: denial, safe mode, or external intervention rather than permissive execution. Where it does not, silent allowance outside the envelope is possible and is counted in the residual risk.
+\section{Residual Risk}
+Residual risk takes four main forms: false negatives, operational slowdown, safe-mode activation, and --- outside the calibration envelope, absent independent detection of envelope exit --- silent allowance under state spoofing. The framework does not claim trajectory-complete protection and does not claim immunity to complete state-estimation compromise.
+\section{Conclusion}
+The commit-time gate is not unbreakable. Within its calibration envelope it is proved to fail only toward denial; outside the envelope, its failures preserve safety only where envelope exit is independently detected. That is the right claim for the framework: controlled degradation under attack within the envelope, and a named undetected-failure risk outside it, not perfect invulnerability.
+\end{document}

@@ -1,0 +1,193 @@
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx,booktabs}
+\usepackage{cite}
+\title{\bf Data Continuity: Receipt Chains as Reconstruction Surfaces}
+\author{[Authors anonymized for submission]}
+
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\Phiop}{\Phi}
+\newcommand{\RE}{\mathrm{RE}}
+\newcommand{\St}{S_t}
+\newcommand{\Stp}{S_{t+1}}
+\newcommand{\ut}{u_t}
+\newcommand{\Chain}{\mathcal{R}_{\mathrm{chain}}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+\begin{abstract}
+We introduce Data Continuity (DaCo), the record-preservation layer required for coherent systems to remain reconstructable across transitions. A transition may bind into reality and still be unrecoverable if insufficient record survives. We formalize the continuity surface as a receipt chain, define seven structural requirements for a chain to support reconstruction, prove that Data Continuity reduces reverse entropy, characterize eight continuity failure modes, and connect DaCo to the reverse entropy bound of the Admissible Existence unified gate. The central claim is that continuity is not storage: a file that cannot explain its relation to prior state is residue, not continuity.
+\end{abstract}
+
+\section{Introduction}
+
+Consequence Horizon Formalism (P10) establishes that entropy is the cost of recording a transition. When a transition commits, its pre-state and post-state become distinguishable, and that distinguishability requires physical or informational encoding. The resulting records are the substrate on which recovery depends.
+
+Data Continuity asks: are those records sufficient? Not merely present---sufficient. A log is not continuity. A hash is not continuity. A backup is not continuity. Continuity requires a recoverable relationship between prior state, transition, post-state, authority, and reconstruction path.
+
+This paper formalizes that relationship as a receipt chain, proves its connection to reverse entropy, and derives the structural conditions the chain must satisfy.
+
+\section{Reverse Entropy and Reconstruction Difficulty}
+
+\textbf{Definition 1 (Reverse Entropy).} The reverse entropy of a transition is the remaining uncertainty about the prior state given the post-state and all available records:
+\[
+\RE_t = H(\St \mid \Stp,\; \text{receipts},\; \text{residue}).
+\]
+
+Reverse entropy is not thermodynamic reversal. It is conditional reconstruction difficulty. High $\RE_t$ means that even given the post-state and all retained records, the prior state cannot be reliably inferred. The entropy is taken under the joint distribution over prior state, post-state, and records induced by the system's transition process; $\RE_t$ is therefore an expected reconstruction difficulty, and statements about it, including Theorem 1, are expectation statements, not guarantees about any single realized chain.
+
+\textbf{Theorem 1 (DaCo Reduces RE).} Let $\Chain_0$ denote the minimal record surface and $\Chain_1 \supset \Chain_0$ an enriched surface satisfying the DaCo structural requirements. Then
+\[
+H(\St \mid \Stp,\; \Chain_1) \le H(\St \mid \Stp,\; \Chain_0).
+\]
+
+\textit{Proof sketch.} Conditioning cannot increase conditional entropy on average: $H(\St \mid \Stp, \Chain_1) \le H(\St \mid \Stp, \Chain_0)$ because $\Chain_1$ carries every record in $\Chain_0$ and possibly more. The inequality need not be strict. It is strict if and only if the added records carry information about $\St$ not already present in $(\Stp, \Chain_0)$, i.e.\ if and only if $I(\St; \Chain_1 \mid \Stp, \Chain_0) > 0$. Added records may be redundant --- a duplicate field, or a field already determined by the post-state --- and then equality holds; an invertible transition, whose post-state already determines its prior state, is the limiting case. The DaCo structural requirements (Section~IV) therefore reduce reverse entropy non-strictly in general, and strictly exactly when the records they add are informative in this sense. \hfill $\blacksquare$
+
+\section{The Continuity Chain}
+
+A continuity chain is a sequence of receipts
+\[
+\Chain = (r_0, r_1, \ldots, r_n),
+\]
+where each receipt $r_k$ records one transition:
+\[
+S_{k} \xrightarrow{u_k / r_k} S_{k+1}.
+\]
+
+A receipt $r_k$ must contain:
+\begin{itemize}
+\item $\text{pre\_hash}(S_k)$ --- hash of the pre-transition state
+\item $\text{post\_hash}(S_{k+1})$ --- hash of the post-transition state
+\item $\text{transition\_id}(u_k)$ --- unique identifier for the transition
+\item $\text{authority\_basis}$ --- who or what authorized $u_k$
+\item $\text{admissibility\_result}$ --- ALLOW, DENY, FAIL\_CLOSED, or QUARANTINE
+\item $\text{parent\_receipt\_hash}(r_{k-1})$ --- chain linkage
+\item $\text{receipt\_hash}(r_k)$ --- self-hash
+\item $\text{known\_gaps}$ --- explicit list of unknowns
+\end{itemize}
+
+The self-hash is computed over the canonical encoding of the receipt with the $\text{receipt\_hash}$ field itself excluded from the preimage; a receipt cannot take its own hash as an input. The first receipt $r_0$ has no parent: its $\text{parent\_receipt\_hash}$ takes the distinguished genesis value $\bot$.
+
+The chain is \emph{valid} if every parent link is intact, every hash matches, and every gap is explicit.
+
+\section{Structural Requirements}
+
+\textbf{DaCo-1 (State Reference).} Every transition identifies the state it claims to modify.
+
+\textbf{DaCo-2 (Transition Identity).} Every transition is distinguishable from all others.
+
+\textbf{DaCo-3 (Provenance).} Every transition records its source, actor, or authority basis. The $\text{authority\_basis}$ field of Section~III is mandatory; where the basis cannot be determined, the field records that absence explicitly and the absence is carried as a known gap under DaCo-7, rather than the field being omitted.
+
+\textbf{DaCo-4 (Admissibility Basis).} Every transition records why it was allowed, denied, failed closed, or quarantined.
+
+\textbf{DaCo-5 (Receipt Linkage).} Every transition produces or references a receipt that connects it to prior and post states.
+
+\textbf{DaCo-6 (Reconstruction Path).} A future observer can reconstruct the transition chain or identify exactly where reconstruction fails.
+
+\textbf{DaCo-7 (Gap Honesty).} Unknowns are explicit. A continuity system that hides uncertainty is not continuous; it is merely confident.
+
+The fields of Section~III include hashes of the pre- and post-state. Hashes verify integrity; they do not by themselves reconstruct state. DaCo-6 is met in its reconstructive sense only where the chain also retains the state content, a replayable transition record, or a reference to a retained source from which the state can be replayed. A chain meeting DaCo-1 through DaCo-7 whose receipts hold only hashes and identifiers is verifiable but not reconstructive, and its reverse entropy remains large however intact its links are. DaCo-6's second branch --- identifying exactly where reconstruction fails --- yields an auditable gap, which is not the same thing as a reconstructable history.
+
+\section{Continuity vs.\ Storage}
+
+Storage says: some data still exists.
+Continuity says: the system can reconstruct how this data relates to prior state, transition, authority, consequence, and current state.
+
+\begin{table}[h]
+\centering
+\caption{Storage vs.\ Continuity}
+\begin{tabular}{lcc}
+\toprule
+Property & Storage & Continuity \\
+\midrule
+Files retained & $\checkmark$ & $\checkmark$ \\
+Hashes recorded & optional & $\checkmark$ \\
+Chain linkage intact & $\times$ & $\checkmark$ \\
+Authority basis present & $\times$ & $\checkmark$ \\
+Admissibility basis present & $\times$ & $\checkmark$ \\
+Gaps explicit & $\times$ & $\checkmark$ \\
+Reconstruction path known & $\times$ & $\checkmark$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Continuity Failure Modes}
+
+\begin{table}[h]
+\centering
+\caption{Data Continuity Failure Modes}
+\begin{tabular}{ll}
+\hline
+Mode & Characterization \\
+\hline
+Broken chain & Parent receipt hash missing or invalid \\
+Ambiguous state & Pre- or post-state cannot be identified \\
+Authority loss & Transition recorded; authority basis absent \\
+Context loss & Insufficient environmental context to interpret \\
+Hash drift & Stored content no longer matches recorded hash \\
+Replay failure & Transition cannot be reconstructed or replayed \\
+Silent mutation & State changed without a transition record \\
+Horizon loss & Post-horizon; record surface insufficient \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Connection to the Admissible Existence Gate}
+
+The AE unified gate (P13) requires
+\[
+\RE(\St, \Phiop(\St,\ut)) \le \RE_{\max}.
+\]
+By Theorem 1, satisfying the DaCo structural requirements never increases reverse entropy, but DaCo-1 through DaCo-7 alone do not imply $\RE_t \le \RE_{\max}$: the bound is supported only when the retained surface carries reconstructive content in the sense of Section~IV --- retained state content or replayable transition records, not hashes and identifiers alone. The gate therefore evaluates $\RE_t$ itself; neither DaCo satisfaction nor the confidence score of Section~IX substitutes for that evaluation. The RE bound is the AE gate's operationalization of data continuity: it is not enough for the transition to have been admissible; it must also be reconstructable.
+
+After a consequence horizon (P10), direct reversibility may be lost. In that case, reconstruction depends almost entirely on the receipt chain. If the chain satisfies DaCo-1 through DaCo-7 with reconstructive content, then $\RE_t \le \RE_{\max}$ remains achievable even after the horizon. If the chain fails, $\RE_t$ may become unbounded; a commit-time gate cannot retroactively deny an already committed transition, so the post-horizon state is placed in QUARANTINE, and subsequent dependent commits FAIL\_CLOSED until the chain is repaired --- the post-horizon responses of P10 and P13.
+
+\section{Connection to Distributed Coherence}
+
+Distributed Coherence (P11) requires
+\[
+\text{DaCo}_{\text{integrity}} = \text{true}
+\]
+as one of its four admissibility conditions. This condition is now formal: it means that the continuity chain satisfies DaCo-1 through DaCo-7 for all nodes in the distributed system, and that no node holds a receipt that contradicts the receipts of another.
+
+Two nodes agree on a shared transition when they bind the same receipt for it: the same $\text{transition\_id}$ and the same $\text{receipt\_hash}$. Receipt divergence --- the same $\text{transition\_id}$ bound to different receipt hashes or post-state hashes, or nodes preserving incompatible transition histories --- is a DaCo failure that propagates into a DC failure, and $\text{DaCo}_{\text{integrity}}$ is false while any such conflict stands. The repair requires constructing a reconciled chain from the available records and making gaps explicit per DaCo-7; conflicts that cannot be resolved from the records remain explicit gaps, not silent choices.
+
+\section{Reconstruction Confidence Score}
+
+A practical reconstruction report should include a gap score that weights gaps by the uncertainty they leave, not by their count: one unknown bit and one unknown megabyte are not the same gap. For each transition $k$ let $W_k$ be an upper bound, in bits, on the uncertainty about $S_k$ given $S_{k+1}$ before records are consulted. For each known gap $g$ on transition $k$ let $w_g$ be an upper bound, in bits, on the uncertainty that gap leaves unresolved, with the weights of all gaps on one transition together capped at that transition's $W_k$. Then
+\[
+\rho = 1 - \frac{\sum_g w_g}{\sum_k W_k} \in [0,1],
+\]
+with $\rho = 1$ by convention for an empty chain (no transitions; nothing to reconstruct). Because the numerator cannot exceed the denominator, $\rho$ cannot go negative, and multiple gaps on one transition cannot over-penalize it. A gap discovered that was not declared is not a weighted gap at all: it makes the chain invalid under Section~III, whose validity requires every gap to be explicit.
+
+$\rho$ is a heuristic screening score, not a calibrated equivalent of the reverse-entropy bound: no derivation from $\rho \ge \rho_{\min}$ to $\RE_t \le \RE_{\max}$ is claimed, and a chain with no gaps has $\rho = 1$ even if its receipts hold only hashes and identifiers, leaving $\RE_t$ large. The reconstruction is \emph{admissible} when $\RE_t \le \RE_{\max}$, evaluated as in Section~VII; $\rho$ is reported alongside as a summary of declared-gap burden.
+
+\section{Illustrative Regimes}
+
+\begin{table}[h]
+\centering
+\caption{Data Continuity Regimes}
+\begin{tabular}{lccccl}
+\hline
+Scenario & Chain & Hashes & Auth & Gaps & $\RE$ \\
+\hline
+Full receipt chain & intact & match & present & explicit & low \\
+Broken parent link & broken & N/A & present & unknown & high \\
+Silent mutation & absent & mismatch & absent & hidden & unbounded \\
+Post-horizon residue & partial & match & partial & explicit & moderate \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+
+Data Continuity formalizes the record surface that allows coherent state to survive transition. Its seven structural requirements define what a receipt chain must provide to support reconstruction. By Theorem~1, satisfying these requirements reduces reverse entropy and therefore supports the RE bound of the Admissible Existence unified gate. After a consequence horizon, the receipt chain is often all that remains; Data Continuity determines whether that residue can still reconstruct consequence.
+
+\end{document}
