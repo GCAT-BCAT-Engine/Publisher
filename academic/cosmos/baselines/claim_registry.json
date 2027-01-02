@@ -1,6 +1,6 @@
 {
   "registry": "gcat_bcat_cosmos_claim_registry",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "status": "initial_scaffold",
   "scope": "Physics-facing GCAT/BCAT claims in academic/cosmos.",
   "does_not_claim": [
@@ -24,20 +24,21 @@
     "external_baseline_planned",
     "external_baseline_scaffolded",
     "external_baseline_compared",
-    "validated_physical_result_candidate"
+    "validated_physical_result_candidate",
+    "reported_unverified"
   ],
   "claims": [
     {
       "claim_id": "COSMOS-SCALAR-REGIME-001",
       "title": "Reality selector scalar regimes",
       "claim_layer": "physics_analogy",
-      "validation_status": "external_baseline_scaffolded",
+      "validation_status": "reported_unverified",
       "source_artifacts": [
         "academic/cosmos/GCAT_BCAT_Formalism_Documentation.txt",
         "academic/cosmos/governance_random_sweep.py",
         "academic/cosmos/stress_sweep.py"
       ],
-      "summary": "The GCAT/BCAT scalar labels model regimes as quantum-contracted, classical-critical, and astrophysical-expanded, with intermediate bands.",
+      "summary": "The GCAT/BCAT scalar labels model regimes as quantum-contracted, classical-critical, and astrophysical-expanded, with intermediate bands. No observable or stable normalized mapping from the scalar labels to an external baseline is currently defined; the claim stands at analogy grade only, and its stated failure condition is met for any testable-mapping reading. (Status and scope restated per DEFECT__LEDGER__01.)",
       "external_baseline_needed": true,
       "candidate_external_baselines": [
         "dimensionless scale ratios",
@@ -53,11 +54,11 @@
       "claim_id": "COSMOS-ENTROPY-DEBT-001",
       "title": "Entropy debt as unresolved transition information cost",
       "claim_layer": "physics_hypothesis",
-      "validation_status": "external_baseline_scaffolded",
+      "validation_status": "reported_unverified",
       "source_artifacts": [
         "academic/cosmos/GCAT_BCAT_Formalism_Documentation.txt"
       ],
-      "summary": "Entropy debt is used to describe information lost or unresolved across the transition gap.",
+      "summary": "Entropy debt is used to describe information lost or unresolved across the transition gap. The conversion failure condition remains open: no justified conversion from model-local information cost to physical entropy is supplied, and P10 v2 separates storage cost, Shannon uncertainty, and dissipation rather than identifying them. The claim's layer is physics_hypothesis, aligned with the claim registry over the posture note's analogy listing. (Status and scope restated per DEFECT__LEDGER__01.)",
       "external_baseline_needed": true,
       "candidate_external_baselines": [
         "Shannon entropy for discrete distributions",
@@ -73,11 +74,11 @@
       "claim_id": "COSMOS-MASS-ENERGY-IMPRINT-001",
       "title": "Imprint mass-energy mapping",
       "claim_layer": "physics_hypothesis",
-      "validation_status": "external_baseline_scaffolded",
+      "validation_status": "reported_unverified",
       "source_artifacts": [
         "academic/cosmos/GCAT_BCAT_Formalism_Documentation.txt"
       ],
-      "summary": "GCAT/BCAT proposes that entropy debt may be mapped into imprint energy and imprint mass under stated assumptions.",
+      "summary": "GCAT/BCAT proposes that entropy debt may be mapped into imprint energy and imprint mass under stated assumptions. No dimensionally consistent mapping, constants, temperature, or scale assumptions are currently supplied; the claim's failure condition is met for any mapping reading, and the claim stands as a hypothesis statement only. (Status and scope restated per DEFECT__LEDGER__01.)",
       "external_baseline_needed": true,
       "candidate_external_baselines": [
         "dimensional analysis",
@@ -93,11 +94,11 @@
       "claim_id": "COSMOS-DARK-COMPONENTS-001",
       "title": "Ordinary matter, dark matter, and dark energy transition mapping",
       "claim_layer": "physics_hypothesis",
-      "validation_status": "external_baseline_scaffolded",
+      "validation_status": "reported_unverified",
       "source_artifacts": [
         "academic/cosmos/GCAT_BCAT_Formalism_Documentation.txt"
       ],
-      "summary": "GCAT/BCAT hypothesizes a mapping from ALLOW/DENY/unresolved-gap transitions to ordinary matter, dark-matter-like trace, and dark-energy-like expansion.",
+      "summary": "GCAT/BCAT hypothesizes a mapping from ALLOW/DENY/unresolved-gap transitions to ordinary matter, dark-matter-like trace, and dark-energy-like expansion. No normalized model output or density-parameter mapping is currently derived or compared; the claim's failure condition is met for any comparison reading. (Status and scope restated per DEFECT__LEDGER__01.)",
       "external_baseline_needed": true,
       "candidate_external_baselines": [
         "accepted matter density fraction",
@@ -114,11 +115,11 @@
       "claim_id": "COSMOS-BLACK-HOLE-CIRCLE-001",
       "title": "Circle condition as black-hole-like symmetry limit",
       "claim_layer": "physics_analogy",
-      "validation_status": "external_baseline_scaffolded",
+      "validation_status": "reported_unverified",
       "source_artifacts": [
         "academic/cosmos/GCAT_BCAT_Formalism_Documentation.txt"
       ],
-      "summary": "GCAT/BCAT uses an equal-obscurity circle condition as a black-hole-like symmetry or maximum-obscurity limit.",
+      "summary": "GCAT/BCAT uses an equal-obscurity circle condition as a black-hole-like symmetry or maximum-obscurity limit. No observable or equation-level comparison is supplied; the claim stands as a labeled conceptual analogy only, and its failure condition (treatment as physical equivalence) is not triggered at that grade. (Status and scope restated per DEFECT__LEDGER__01.)",
       "external_baseline_needed": true,
       "candidate_external_baselines": [
         "black-hole information paradox literature as conceptual baseline",
@@ -137,15 +138,15 @@
       "claim_layer": "governance_formal",
       "validation_status": "cataloged",
       "source_artifacts": [
-        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex",
-        "papers/GCAT-BCAT/P10_ConsequenceHorizon_v1.tex"
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v2.tex",
+        "papers/GCAT-BCAT/P10_ConsequenceHorizon_v2.tex"
       ],
-      "summary": "In the Admissible Existence formulation, the entropy required for a transition to be realized is determined as a residual: consequence + entropy = constraints. It is the provable, calculable cost of the recording act (governance constraints, existence, intended action passed through the admissibility matrix); the unknowns and unknown unknowns are calculable as that residual and bound the entry's dissipation.",
+      "summary": "In the Admissible Existence formulation, the recording entropy Sigma is defined as the residual of constraints over consequence: Q_rec + Sigma = Gamma, i.e. Sigma = Gamma - Q_rec (P14 v2, Section II). This is a definition of the accounting, presented as one: Sigma is what the constraints require beyond the consequence, in whatever common unit Gamma and Q_rec are expressed. No independent measurement of Gamma or Q_rec is claimed, and no 'provable, calculable cost' beyond the definition is asserted. The unknowns of the transition are carried as this residual; reducing the unknowns is the formalism's mechanism for reducing the entry's dissipation. (Restated in P14 v2 per DEFECT__LEDGER__01; the v1 form asserted a provable, calculable cost and calculable unknowns.)",
       "external_baseline_needed": false,
       "candidate_external_baselines": [],
       "observable_required": "The counted recording cost of a transition, expressed against its constraints and consequence.",
       "units_or_normalization_required": "counted work units at a stated resolution",
-      "failure_condition": "A recorded transition whose cost cannot be expressed as the residual of its constraints and consequence.",
+      "failure_condition": "Facial, not numerical: a recorded transition whose quantities cannot be presented in this form is incomplete on its face.",
       "safe_public_language": "In the AE formalism, recording entropy is defined as the residual of constraints over consequence."
     },
     {
@@ -154,15 +155,15 @@
       "claim_layer": "governance_formal",
       "validation_status": "cataloged",
       "source_artifacts": [
-        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex",
-        "papers/GCAT-BCAT/P12_DataContinuity_v1.tex",
-        "papers/GCAT-BCAT/P13_AdmissibleExistence_v1.tex"
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v2.tex",
+        "papers/GCAT-BCAT/P12_DataContinuity_v2.tex",
+        "papers/GCAT-BCAT/P13_AdmissibleExistence_v2.tex"
       ],
-      "summary": "A record is complete exactly at the resolution declared on its leading edge; below that resolution stands the unknowns term, bounded and carried explicitly, not resolved. Without a resolution floor, a complete field map would require infinitely many recorded crossings and its interpretation could never complete; the resolution limit is a condition of a complete map existing.",
+      "summary": "A record is complete at resolution r if its interior recomputes exactly at r, where the resolution r is the set of distinctions the record preserves -- entry boundaries, ordering, segment membership, and payload contents at the declared fold (P14 v2, Definition 1). Resolution is a property of what the record distinguishes, not of hash length: a longer hash costs more work per entry without preserving more distinctions. Every segment declares its resolution on its leading edge; below the declared resolution stands the unknowns term, carried explicitly on the record (DaCo-7), not resolved. Exact replay at a resolution establishes exactness at that resolution only; it supplies no bound on what was omitted below it. Without a resolution floor, a complete field map would require infinitely many recorded crossings at infinite recording cost; the resolution limit is a condition of the map's existence. (Restated in P14 v2 per DEFECT__LEDGER__01; the v1 form identified resolution with the hash function.)",
       "external_baseline_needed": false,
       "candidate_external_baselines": [],
       "observable_required": "Reconstruction exactness stated against the resolution declared on a segment's leading edge.",
-      "units_or_normalization_required": "resolution stated per segment (hash function and fold at the chain resolution)",
+      "units_or_normalization_required": "resolution stated per segment as the distinctions preserved at the declared fold",
       "failure_condition": "A reconstruction shown complete at a resolution finer than the one its leading edge declares.",
       "safe_public_language": "Completeness in this formalism is always stated at a resolution."
     },
@@ -186,11 +187,11 @@
       "claim_id": "COSMOS-RECORD-004",
       "title": "Negative result: no scale-invariant entropy share near alpha",
       "claim_layer": "governance_formal",
-      "validation_status": "internal_stress_tested",
+      "validation_status": "model_level_reproducible",
       "source_artifacts": [
-        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex"
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v2.tex"
       ],
-      "summary": "The entropy share of recording computed from the counted record is not scale-invariant and does not stand near 1/137: at all six counted points the share falls between 0.038 and 0.10 (five to fourteen times alpha) and decreases with segment length, approximately as 1/n, because the entropy term is fixed per segment while the consequence grows. Scoped to the scales counted.",
+      "summary": "The counted entropy share of recording is not scale-invariant and does not stand near 1/137 at the scales counted. With the numerator fixed once -- the generation-reconstruction asymmetry under the symmetrized counting of P14 v2 Section III -- the share is 0.091 / 0.063 / 0.038 (run 001, n = 2/3/5) and 0.200 / 0.143 / 0.091 (run 002); under the as-run counting, run 001's asymmetry is 0 at every length and run 002's share is 0.100 / 0.071 / 0.045. Under both countings the share falls with segment length, approximately as 1/n, because the asymmetry is fixed per segment while the total grows; the negative result rests on that non-constancy. The share would cross alpha only at segment lengths of roughly 27-34 entries under the 1/C_gen form, a statement about the measured range, not about longer segments. The counted share is a proxy in work units, not the residual Sigma/Gamma of COSMOS-RECORD-001. (Restated in P14 v2 per DEFECT__LEDGER__01; the v1 form mixed two countings in one table and reported a single share series.)",
       "external_baseline_needed": true,
       "candidate_external_baselines": [
         "fine structure constant as a candidate scale-invariant share"
@@ -294,10 +295,9 @@
       "claim_layer": "physics_hypothesis",
       "validation_status": "cataloged",
       "source_artifacts": [
-        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex",
-        "academic/cosmos/baselines/results/COSMOS-ENTROPY-DEBT-001.json"
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v2.tex"
       ],
-      "summary": "If a dimensionless constant of nature enters the recording formalism, the counted record and the fold-resolution computation jointly locate where it can sit (the spacing of the recording medium's scale ladder, COSMOS-RECORD-008) and where it cannot (the per-entry entropy share of the fold, excluded by COSMOS-RECORD-004). The hypothesis is the placement, not a value; the formalism derives no constant. Refines COSMOS-ENTROPY-DEBT-001 by supplying its missing conversion address.",
+      "summary": "If a dimensionless constant of nature enters the recording formalism, the counted record and the fold-resolution computation jointly locate where it can sit (the spacing of the recording medium's scale ladder, COSMOS-RECORD-008) and where it cannot (the entropy share of the fold, which the counted record excludes at the scales counted, COSMOS-RECORD-004). The placement premise is that the electron family is the recording medium -- the scales at which matter holds records (P14 v2, Section VI). The hypothesis is the placement, not a value; the formalism derives no constant. Refines COSMOS-ENTROPY-DEBT-001 by supplying its missing conversion address. (Restated in P14 v2 per DEFECT__LEDGER__01; the v1 form stated the exclusion without its scale scope or its premise.)",
       "external_baseline_needed": true,
       "candidate_external_baselines": [
         "fine structure constant",
@@ -314,9 +314,9 @@
       "claim_layer": "physics_hypothesis",
       "validation_status": "cataloged",
       "source_artifacts": [
-        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v1.tex"
+        "papers/GCAT-BCAT/P14_ResolutionRelativeCompleteness_v2.tex"
       ],
-      "summary": "A constant determined under the residual form of COSMOS-RECORD-001 is not a bare point: the range shown by measurement is the unknowns term at the measurement's resolution, and the band narrows as unknowns are reduced, since reducing unknowns decreases the dissipation rate. Supporting observations graded weak: the demonstrations' dissipation-rate spread narrowed from 5.5% (SHA-256 run) to 1.4% (SHA-512 run) as resolution doubled (wall-clock rates, two runs); the measured band of alpha has narrowed historically as measurement resolution improved.",
+      "summary": "A constant determined under the residual form of COSMOS-RECORD-001 is not a bare point: the range shown by measurement is the unknowns term at the measurement's resolution, and the band narrows as unknowns are reduced. The supporting observation is restated at its corrected grade (P14 v2, Section VII): the demonstrations' work-rate spread narrowed from 5.5% (run 001) to 1.4% (run 002), but the two runs differ in hash width and in counting convention while the key size is constant at 256 bits, so the narrowing is an observation across non-identical workloads, not a measurement of reduced unknowns, and no measurement model links a work-rate spread to uncertainty in alpha. The hypothesis's test is prespecified: identical workloads repeated at two resolutions, rate distributions reported, and a prediction from residual size to spread registered before the runs. The measured band of alpha has narrowed historically as measurement resolution improved. (Restated in P14 v2 per DEFECT__LEDGER__01; the v1 form presented the spread narrowing as resolution-driven support.)",
       "external_baseline_needed": true,
       "candidate_external_baselines": [
         "historical measurement band of the fine structure constant"

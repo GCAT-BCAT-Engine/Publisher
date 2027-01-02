@@ -63,7 +63,6 @@ Examples:
 - `s ≈ 0.5` as classical-critical.
 - `s = 1` as astrophysical-expanded.
 - Circle condition as a black-hole-like symmetry limit.
-- Entropy debt as information loss across a transition gap.
 
 A physics-analogy claim may be stated as:
 
@@ -82,6 +81,7 @@ Examples:
 - Ordinary matter as successfully condensed ALLOW transitions.
 - Dark matter as DENY transitions that leave gravitational trace.
 - Dark energy as unresolved entropy debt of gap transitions.
+- Entropy debt as unresolved transition information cost (claim registry: COSMOS-ENTROPY-DEBT-001, held at this hypothesis layer).
 - Information-theoretic mass scaling between Planck and Hubble scales.
 - Entity-weighted cosmological integral over scalar regimes.
 - Black-hole evaporation as symmetry breaking of the circle condition.
